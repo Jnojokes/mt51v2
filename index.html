@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mauro Testatonda · Suole per il lusso</title>
 <meta name="description" content="Un unico interlocutore per trasformare la tua idea in una suola di eccellenza. Design, prototipazione 3D e produzione: tutto in una regia.">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="__ROBOTS__">
 <meta name="theme-color" content="#0B0B0A">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -21,12 +21,19 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Una scarpa sola in un cerchio di luce, il regista in ombra">
 
+<meta property="og:url" content="__SITE__/">
+<link rel="canonical" href="__SITE__/">
+<link rel="alternate" type="application/rss+xml" title="Storie di Scarpe" href="/storie/feed.xml">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap">
+<!-- caratteri serviti dal sito stesso: nessuna richiesta a Google, nessun IP ceduto a terzi -->
+<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Person","@id":"__SITE__/#mauro","name":"Mauro Testatonda","jobTitle":"Tecnico-commerciale di suole per calzature di lusso","url":"__SITE__/","email":"mailto:mauro.testatonda@gmail.com","telephone":"+39 347 3622388","worksFor":{"@id":"__SITE__/#studio"},"knowsAbout":["suole in cuoio","prototipazione 3D di suole","stampaggio TPU, EVA, E-TPU","calzature di lusso"]},{"@type":"ProfessionalService","@id":"__SITE__/#studio","name":"Mauro Testatonda · Suole per il lusso","url":"__SITE__/","image":"__SITE__/og.jpg","founder":{"@id":"__SITE__/#mauro"},"telephone":"+39 347 3622388","email":"mauro.testatonda@gmail.com","areaServed":"IT","address":{"@type":"PostalAddress","addressRegion":"Marche","addressCountry":"IT"},"description":"Un unico interlocutore per trasformare la tua idea in una suola di eccellenza: design, prototipazione 3D e produzione."},{"@type":"WebSite","@id":"__SITE__/#sito","url":"__SITE__/","name":"Mauro Testatonda","inLanguage":"it-IT","publisher":{"@id":"__SITE__/#mauro"}}]}</script>
 <script>(function(){var d=document.documentElement,t=null;try{var q=new URLSearchParams(location.search).get('tema');if(q==='chiaro'||q==='scuro')t=q==='chiaro'?'light':'dark';else t=localStorage.getItem('mt-tema')}catch(e){}if(t==='light'||t==='dark')d.dataset.theme=t})();document.documentElement.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('motion');</script>
 <style>
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic-latin.woff2) format("woff2")}
+@font-face{font-family:"Geist";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format("woff2")}
 /* Concept: il regista nell'ombra. La tua attenzione è la luce che lo scopre; ogni parola si scalda
    come metallo in forgia. Verbo: scaldare e temprare. Un solo orologio (ticker GSAP). */
 :root{
@@ -169,8 +176,16 @@ html.js.motion #loader{display:block;animation:guard .6s .8s cubic-bezier(.87,0,
 .nav{transition:translate .5s var(--e-out)}html.nav-away .nav:not(:focus-within){translate:0 -120%}
 .nav .bar{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:68px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 .nav a,.nav button{pointer-events:auto}
-.nav .lang{font-size:.72rem;letter-spacing:.2em;color:var(--ash);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;justify-self:start}
+/* quando la nav torna a metà pagina diventa un vetro pieno: il testo sotto non si legge più attraverso */
+.nav::after{content:"";position:absolute;inset:0;background:rgba(var(--ink-rgb),.8);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line);opacity:0;transition:opacity .35s var(--e-soft);pointer-events:none}
+html.nav-solid .nav::after{opacity:1}
+html.nav-solid .nav::before{opacity:0}
+.nav::before{transition:opacity .35s var(--e-soft)}
+.nav .bar{z-index:1}
+.nav .lt{justify-self:start;display:flex;align-items:center;gap:26px}
+.nav .lang{font-size:.72rem;letter-spacing:.2em;color:var(--ash);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .nav .lang b{color:var(--bone);font-weight:500}
+.nav .lnk{font-size:.72rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;color:var(--bone);min-height:44px;display:inline-flex;align-items:center}
 .nav .wm{justify-self:center;text-align:center;text-decoration:none;line-height:1;min-height:44px;display:flex;flex-direction:column;justify-content:center}
 .nav .wm .m{font-family:var(--f-display);font-size:1.45rem;letter-spacing:-.01em}
 .nav .wm .s{display:block;margin-top:5px;font-size:.5625rem;letter-spacing:.42em;text-transform:uppercase;color:var(--ash);padding-left:.42em}
@@ -179,7 +194,8 @@ html.js.motion #loader{display:block;animation:guard .6s .8s cubic-bezier(.87,0,
 .nav .menu{background:none;border:0;display:flex;align-items:center;gap:10px;font:500 .72rem/1 var(--f-ui);letter-spacing:.22em;text-transform:uppercase;cursor:pointer;min-height:44px;padding:0 4px}
 .nav .menu i{display:grid;gap:4px}.nav .menu i b{display:block;width:16px;height:1px;background:currentColor;transition:translate .35s var(--e-soft)}
 @media (hover:hover){.nav .menu:hover i b:first-child{translate:3px 0}.nav .menu:hover i b:last-child{translate:-3px 0}}
-@media (max-width:900px){.nav .lang,.nav .cta,.nav .wm .s{display:none}.nav .bar{grid-template-columns:1fr auto;height:60px}.nav .wm{justify-self:start;text-align:left}.nav .wm .m{font-size:1.3rem}}
+@media (max-width:900px){.nav .lt,.nav .cta,.nav .wm .s{display:none}.nav .bar{grid-template-columns:1fr auto;height:60px}.nav .wm{justify-self:start;text-align:left}.nav .wm .m{font-size:1.3rem}}
+@media (min-width:901px) and (max-width:1100px){.nav .lang{display:none}}
 #menu{position:fixed;inset:0;z-index:var(--z-menu);background:var(--ink);overflow:auto;padding:max(84px,calc(env(safe-area-inset-top,0px) + 70px)) var(--gut-r) 40px var(--gut-l)}
 #menu nav{max-width:1040px;margin-inline:auto;width:100%;display:grid}
 #menu .head{max-width:1040px;margin:0 auto 14px;width:100%;display:flex;justify-content:space-between;gap:16px;align-items:baseline;flex-wrap:wrap}
