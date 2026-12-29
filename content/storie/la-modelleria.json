@@ -1,0 +1,16 @@
+{
+  "titolo": "La modelleria: il reparto che non vedrete mai in una brochure",
+  "data": "2026-11-30",
+  "rubrica": "Memorie di fabbrica",
+  "sommario": "Tra il disegno e lo stampo c’è un reparto silenzioso dove si decide se una suola funzionerà davvero. Un giro tra righelli, calibri e prove di calzata.",
+  "copertina": "/img/schizzo.webp",
+  "copertina_alt": "Schizzo a matita del profilo di una suola",
+  "corpo": "Nelle brochure si vedono le suole finite, gli impianti, le fiere. Quasi mai la modelleria. Eppure è lì che un disegno diventa una suola che si può produrre, calzare e vendere.\n\n## Dal disegno al modello\n\nIl disegno dello stilista racconta un’intenzione: una linea, uno spessore, un carattere. La modelleria la traduce in quote. Ogni millimetro va messo d’accordo con la forma, con il montaggio e con il materiale che verrà stampato o lavorato.\n\n## La graduazione: una suola, tante taglie\n\nUna suola bella in taglia 40 può diventare goffa in 36 o sproporzionata in 45. Graduare non significa ingrandire in scala: significa decidere che cosa resta fisso e che cosa cresce, taglia per taglia, perché la scarpa mantenga il suo carattere.\n\n![Disegno tecnico di una suola con quote](/img/tecnico.webp \"Il disegno tecnico: dove l’idea diventa misura.\")\n\n## Il prototipo che si tocca\n\nPrima dello stampo definitivo serve una prova fisica. Oggi la stampa 3D accorcia questi tempi in modo drastico: un prototipo che con il metodo tradizionale richiedeva settimane arriva in uno o due giorni. Ma resta il passaggio più importante: tenerlo in mano, montarlo, guardarlo con il tecnico del brand.\n\n> Le criticità tecniche si risolvono qui, prima che diventino costi in produzione.\n\n## Perché te ne parlo\n\nPerché quando scegli un partner per le tue suole, la modelleria interna fa la differenza tra un fornitore che esegue e una squadra che ti aiuta a decidere. È uno dei motivi per cui lavoro con Del Papa e con lo studio Top Model.",
+  "galleria": [
+    { "foto": "/img/schizzo.webp", "didascalia": "Lo schizzo: l’intenzione dello stilista" },
+    { "foto": "/img/tecnico.webp", "didascalia": "Il disegno tecnico con le quote" },
+    { "foto": "/img/stampi.webp", "didascalia": "L’archivio degli stampi" },
+    { "foto": "/img/pila.webp", "didascalia": "Suole finite, pronte per il montaggio" }
+  ],
+  "pubblicata": true
+}

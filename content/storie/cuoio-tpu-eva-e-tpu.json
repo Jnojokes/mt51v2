@@ -1,0 +1,15 @@
+{
+  "titolo": "Cuoio, TPU, EVA o E‑TPU? Quello che una scheda materiali non ti dice",
+  "data": "2026-12-15",
+  "rubrica": "Anatomia del sapere",
+  "sommario": "Durezza Shore, densità, resistenza all’abrasione: i numeri servono, ma la scelta giusta nasce dal banco di lavoro. Quattro materiali raccontati da chi li monta.",
+  "copertina": "/img/suola-etpu.webp",
+  "copertina_alt": "Suola in E‑TPU espanso sotto una luce radente",
+  "corpo": "Ogni settimana qualcuno mi chiede quale sia il materiale migliore per una suola. La risposta onesta è un’altra domanda: **migliore per cosa?** Una scheda tecnica elenca durezza, densità e resistenza all’abrasione. Non dice come quel materiale si comporterà con quella tomaia, quella forma e quel cliente finale.\n\n## Il cuoio: il materiale che respira\n\nIl cuoio resta la scelta del lusso classico. Traspira, si modella sul piede con l’uso, si cuce a guardolo o a Blake e si ripara. Chiede però una lavorazione attenta e una scelta accurata della concia: due suole dello stesso spessore possono comportarsi in modo molto diverso.\n\n## TPU: la resistenza che non si vede\n\nIl poliuretano termoplastico è il materiale dei battistrada tecnici. Resiste all’abrasione e mantiene il disegno nel tempo. È più pesante dell’EVA: per questo spesso lavora in coppia con un’intersuola più leggera.\n\n## EVA: leggerezza e ammortizzazione\n\nL’EVA è leggerissima e piacevole al primo passo. Il suo limite è la memoria: con il tempo tende a compattarsi. Va dosata bene, con la densità giusta per l’uso reale della calzatura.\n\n## E‑TPU: l’energia che torna indietro\n\nL’E‑TPU è un TPU espanso in granuli: unisce leggerezza e ritorno di energia, con una stabilità alle temperature che l’EVA non ha. È il motivo per cui in filiera stiamo investendo su impianti dedicati come E‑TPU SUPERFOAM.\n\n![Suola in cuoio con la cucitura del guardolo](/img/suola-cuoio.webp \"Il cuoio chiede una lavorazione attenta: la concia conta quanto lo spessore.\")\n\n> La scheda materiali ti dice che cosa può fare una suola. Il banco di lavoro ti dice che cosa farà davvero.\n\n## Tre domande da fare prima di scegliere\n\n- Come verrà montata la suola, e su quale forma?\n- Quanto camminerà davvero chi la indossa, e su quali superfici?\n- Quale sensazione deve restare in mano al cliente quando la prende dallo scaffale?\n\nSe vuoi ragionarci sul tuo prossimo progetto, portami un campione: partiamo da lì.",
+  "galleria": [
+    { "foto": "/img/suola-cuoio.webp", "didascalia": "Cuoio con cucitura del guardolo" },
+    { "foto": "/img/suola-etpu.webp", "didascalia": "E‑TPU espanso: leggerezza e ritorno di energia" },
+    { "foto": "/img/prototipo3d.webp", "didascalia": "Prototipo stampato in 3D per provare le geometrie" }
+  ],
+  "pubblicata": true
+}

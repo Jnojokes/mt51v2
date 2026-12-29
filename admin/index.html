@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Pannello · Storie di Scarpe</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  /* attesa mentre il pannello si carica: stessa luce del sito */
+  html,body{margin:0;height:100%;background:#0B0B0A;color:#F0EEE8;font:300 16px/1.6 "Helvetica Neue",Arial,sans-serif}
+  #attesa{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
+  #attesa b{display:block;font:400 2rem Georgia,serif;margin-bottom:8px}
+  #attesa span{font-size:.8rem;color:#A9A49C}
+</style>
+</head>
+<body>
+<div id="attesa"><div><b>Storie di Scarpe</b><span>Apro il pannello…</span></div></div>
+<script>window.CMS_MANUAL_INIT = true;</script>
+<script src="/admin/config.js"></script>
+<script src="https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js"></script>
+<script>
+  CMS.init({ config: window.CMS_CONFIG }).then(() => { const a = document.getElementById('attesa'); a && a.remove(); });
+</script>
+</body>
+</html>

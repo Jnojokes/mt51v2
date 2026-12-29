@@ -1,0 +1,72 @@
+/* Configurazione del pannello «Storie di Scarpe» (Sveltia CMS).
+   È qui e non in config.yml perché l'indirizzo del login (base_url) dev'essere quello del sito
+   da cui apri il pannello: vercel.app oggi, il dominio definitivo domani, senza toccare nulla. */
+window.CMS_CONFIG = {
+  load_config_file: false,
+  locale: 'it',
+  app_title: 'Storie di Scarpe · Pannello',
+  logo: { src: '/favicon.svg' },
+  site_url: location.origin,
+  display_url: location.origin,
+  backend: {
+    name: 'github',
+    repo: 'Jnojokes/mt51v2',
+    branch: 'main',
+    base_url: location.origin,      /* il login passa da /api/auth sullo stesso sito */
+    auth_endpoint: 'api/auth',
+    commit_messages: {
+      create: 'Nuova storia: {{slug}}',
+      update: 'Storia aggiornata: {{slug}}',
+      delete: 'Storia eliminata: {{slug}}',
+      uploadMedia: 'Foto caricata: {{path}}',
+      deleteMedia: 'Foto eliminata: {{path}}'
+    }
+  },
+  media_folder: 'img/storie',
+  public_folder: '/img/storie',
+  /* le foto caricate diventano WebP leggere, al massimo 2000 px per lato: niente da preparare prima */
+  media_libraries: { all: { transformations: { raster_image: { format: 'webp', quality: 82, width: 2000, height: 2000 } } } },
+  slug: { encoding: 'ascii', clean_accents: true },
+  collections: [
+    {
+      name: 'storie',
+      label: 'Storie di Scarpe',
+      label_singular: 'Storia',
+      description: 'Ogni storia diventa una pagina del sito. Le ultime tre compaiono in home. Dopo «Salva», il sito si aggiorna da solo in circa un minuto.',
+      folder: 'content/storie',
+      format: 'json',
+      extension: 'json',
+      create: true,
+      delete: true,
+      identifier_field: 'titolo',
+      slug: '{{slug}}',
+      summary: "{{titolo}} · {{data | date('DD/MM/YYYY')}}",
+      sortable_fields: ['data', 'titolo'],
+      preview_path: 'storie/{{slug}}',
+      fields: [
+        { name: 'titolo', label: 'Titolo', widget: 'string', hint: 'Breve e concreto, come lo diresti a voce. Diventa anche l’indirizzo della pagina.' },
+        { name: 'data', label: 'Data di pubblicazione', widget: 'datetime', type: 'date', format: 'YYYY-MM-DD', default: '{{now}}' },
+        { name: 'rubrica', label: 'Rubrica', widget: 'select', default: 'Anatomia del sapere', options: ['Anatomia del sapere', 'Memorie di fabbrica', 'Conversazioni da filiera', 'Fiere e trasferte'] },
+        { name: 'sommario', label: 'Sommario', widget: 'text', maxlength: 240, hint: 'Due righe che invogliano a leggere. Compaiono nell’elenco e nell’anteprima su WhatsApp.' },
+        { name: 'copertina', label: 'Foto di copertina', widget: 'image', hint: 'Trascina qui la foto (va bene anche dal telefono). Orizzontale rende meglio.' },
+        { name: 'copertina_alt', label: 'Cosa si vede nella foto', widget: 'string', required: false, hint: 'Una frase per chi non vede l’immagine. Esempio: «Suola in cuoio con la cucitura del guardolo».' },
+        {
+          name: 'corpo', label: 'Testo', widget: 'richtext',
+          buttons: ['bold', 'italic', 'link', 'heading-two', 'heading-three', 'bulleted-list', 'numbered-list', 'quote'],
+          editor_components: ['image'],
+          hint: 'Scrivi come in un documento. Con il tasto «+» o «Immagine» inserisci una foto nel testo.'
+        },
+        {
+          name: 'galleria', label: 'Galleria di foto', label_singular: 'foto', widget: 'list', required: false,
+          hint: 'Facoltativa: le foto compaiono in fondo alla storia e si aprono a tutto schermo.',
+          summary: '{{didascalia}}', thumbnail: 'foto',
+          fields: [
+            { name: 'foto', label: 'Foto', widget: 'image' },
+            { name: 'didascalia', label: 'Didascalia', widget: 'string', required: false }
+          ]
+        },
+        { name: 'pubblicata', label: 'Visibile sul sito', widget: 'boolean', default: true, hint: 'Spegni per tenerla come bozza: resta qui ma non compare sul sito.' }
+      ]
+    }
+  ]
+};
