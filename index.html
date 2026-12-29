@@ -1054,7 +1054,7 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
         <div class="f-send"><button class="btn solid" type="submit" id="f-send">Invia la richiesta</button><p class="note" id="f-bozza">Mentre scrivi, la bozza resta su questo dispositivo.</p></div>
         <div class="esito" id="ok" hidden tabindex="-1" role="status">
           <p class="display">Richiesta inviata.</p>
-          <p>Ti rispondo io, di persona, a <b id="ok-dove">la tua email</b>. Se è urgente, scrivimi su WhatsApp.</p>
+          <p>Ti rispondo io, di persona, <b id="ok-dove">all’indirizzo che mi hai lasciato</b>. Se è urgente, scrivimi su WhatsApp.</p>
           <div class="row"><a class="btn" href="https://wa.me/393473622388" target="_blank" rel="noopener">WhatsApp</a><button class="btn" type="button" id="ok-nuova">Scrivi un’altra richiesta</button></div>
         </div>
         <div class="esito" id="ko" hidden tabindex="-1" role="alert">
@@ -1151,17 +1151,23 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     ['Tacco', '<path d="M182,9 L235,9 L233,37 L190,37 C187.5,30 184.5,19 182,9 Z"/><path class="ln" d="M185,18.5 L234.4,18.5 M187.6,28 L233.7,28"/>'],
     ['Sopratacco', '<path d="M189,20 L233,20 L232.6,25.5 L190.4,25.5 Z"/><circle class="dot" cx="199" cy="22.8" r="1.1"/><circle class="dot" cx="211" cy="22.8" r="1.1"/><circle class="dot" cx="223" cy="22.8" r="1.1"/>']
   ];
+  /* dove finisce ogni strato (frazione della larghezza) e a che altezza parte la sua linea di richiamo */
+  const XR = [.979, .967, .717, .975, .983, .979, .979, .971], YR = [.2, .325, .39, .26, .2, .32, .5, .49];
   const indice = $('#indice'), segsBox = $('#cap-segs');
   caps.forEach((c, i) => {
     const a = document.createElement('a'); a.href = '#' + c.id;
     const [term, svg] = STRATI[i] || ['', ''];
-    a.innerHTML = `<span class="layer" aria-hidden="true"><svg viewBox="0 8 240 30" focusable="false">${svg}</svg></span><span class="n marchio">${String(i + 1).padStart(2, '0')}</span><span class="tx"><span class="t"><span class="draw">${c.dataset.cap}</span></span><small><i aria-hidden="true">${term}</i><span class="sub"> · ${sott[i] || ''}</span></small></span>`;
+    a.innerHTML = `<span class="layer" aria-hidden="true" style="--xr:${XR[i] || .98};--yr:${YR[i] || .5}"><svg viewBox="0 8 240 30" focusable="false">${svg}</svg><span class="lead"></span></span><span class="n marchio">${String(i + 1).padStart(2, '0')}</span><span class="tx"><span class="t"><span class="draw">${c.dataset.cap}</span></span><small><i aria-hidden="true">${term}</i><span class="sub"> · ${sott[i] || ''}</span></small></span>`;
     indice.appendChild(a); const b = document.createElement('b'); b.innerHTML = '<i></i>'; segsBox.appendChild(b);
   });
   const segFill = $$('#cap-segs b i'), links = $$('#indice a');
   const capNum = $('#cap-num'), capNome = $('#cap-nome'), capBox = $('#capitoli'), prog = $('#prog'), dot = $('#prog-dot');
   let curCap = -1, tops = [], docH = 0, lastY = 0, backCall = null;
-  const measure = () => { tops = caps.map(c => c.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY)); docH = document.documentElement.scrollHeight; };
+  const measure = () => {
+    tops = caps.map(c => c.getBoundingClientRect().top + (lenis ? lenis.scroll : scrollY)); docH = document.documentElement.scrollHeight;
+    /* la colonna dei capitoli occupa il bordo destro: il contenuto le lascia il suo spazio */
+    if (!mobile.matches) { const r = $('#cap-apri').getBoundingClientRect(); if (r.width) root.style.setProperty('--railw', Math.ceil(innerWidth - r.left + 18) + 'px'); }
+  };
   const scene = $$('[data-scena]');
   const sopraScena = y0 => scene.some(el => { const r = el.getBoundingClientRect(); return r.top <= y0 && r.bottom > y0; });
   function chapters({ y }) {
@@ -1177,6 +1183,7 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
       if (!mobile.matches) { capBox.classList.add('flash'); clearTimeout(capBox._t); capBox._t = setTimeout(() => capBox.classList.remove('flash'), 1600); }
     }
     capBox.classList.toggle('at-start', y < innerHeight * .7); /* il CTA del hero è già lì */
+    root.classList.toggle('nav-solid', y > 60);
     if (root.dataset.theme === 'light') { root.classList.toggle('nav-dark', sopraScena(34)); root.classList.toggle('cap-dark', !mobile.matches && sopraScena(innerHeight / 2)); }
     /* la cornice (nav, barra del telefono) si fa da parte scendendo e torna quando ti fermi o risali */
     if (Math.abs(y - lastY) > 4) { const down = y > 160 && y > lastY; root.classList.toggle('frame-away', down); if (down) root.classList.add('nav-away'); else root.classList.remove('nav-away'); lastY = y; }
@@ -1186,24 +1193,54 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
   const remeasure = () => { measure(); chapters(S); };
   addEventListener('resize', remeasure); addEventListener('load', remeasure); remeasure();
 
-  /* ═══ menu: si apre come un sipario, focus intrappolato, Esc chiude ═══ */
-  const menu = $('#menu'); let opener = null;
+  /* ═══ menu: la tavola tecnica. Si apre come un sipario, gli strati escono dalla suola;
+         lo strato puntato si scalda e la sua cucitura corre. Focus intrappolato, Esc chiude ═══ */
+  const menu = $('#menu'), mBody = $('#m-body'), mPool = $('#m-pool'), mAmb = $('.m-amb', menu); let opener = null, mOn = -1, ambImgs = null;
+  const AMB = ['regista', 'suola-cuoio', 'schizzo', 'stampi', 'pila', 'cucitura', 'suola-etpu', 'mani'];
+  const ambBuild = () => { if (ambImgs) return; ambImgs = AMB.map(n => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.src = `img/${n}.webp`; mAmb.appendChild(im); return im; }); };
+  const mPoolY = motion ? G.quickTo(mPool, 'y', { duration: .55, ease: ease.out }) : y => { mPool.style.transform = `translateY(${y}px)`; };
+  const mSlide = motion && fine.matches ? $$('#indice .layer svg').map(sv => G.quickTo(sv, 'x', { duration: .9, ease: ease.out })) : [];
+  const setOn = k => {
+    if (k === mOn) return; mOn = k;
+    links.forEach((l, i) => l.classList.toggle('on', i === k));
+    indice.classList.toggle('has-on', k >= 0); mBody.classList.toggle('has-on', k >= 0);
+    if (ambImgs) ambImgs.forEach((im, i) => im.classList.toggle('on', i === (k >= 0 ? k : curCap)));
+    if (k >= 0) { const l = links[k]; mPoolY(l.offsetTop + l.offsetHeight / 2); flashClear($('.t .draw', l)); }
+  };
+  links.forEach((l, i) => { l.addEventListener('pointerenter', () => setOn(i)); l.addEventListener('focus', () => setOn(i)); });
+  indice.addEventListener('pointerleave', () => setOn(-1));
+  indice.addEventListener('focusout', e => { if (!indice.contains(e.relatedTarget)) setOn(-1); });
+  /* gli strati seguono il puntatore di qualche pixel, i più bassi di più: profondità senza 3D */
+  if (mSlide.length) menu.addEventListener('pointermove', e => { const dx = (e.clientX - innerWidth / 2) / (innerWidth / 2); mSlide.forEach((q, i) => q(dx * (3 + i * 1.4))); }, { passive: true });
+  const layersAt = () => { const ls = $$('#indice .layer'), rowH = links[0] ? links[0].offsetHeight : 60, mid = (ls.length - 1) / 2; return [ls, i => (mid - i) * rowH * .92]; };
   const focusables = () => $$('a,button', menu);
-  const setMenu = open => {
+  const setMenu = (open, kb) => {
     $$('[aria-controls="menu"]').forEach(b => b.setAttribute('aria-expanded', open));
     if (open) {
-      opener = document.activeElement; menu.hidden = false; lenis && lenis.stop();
-      if (motion) { G.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .8, ease: ease.inOut }); const ls = $$('#indice .layer'), rowH = links[0] ? links[0].offsetHeight : 60, mid = (ls.length - 1) / 2;
-        G.fromTo(ls, { y: i => (mid - i) * rowH * .92, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.15, ease: ease.out, stagger: { each: .035, from: 'center' }, delay: .3, overwrite: true });
-        G.fromTo($$('#indice .n, #indice .tx, #menu .head, #menu .foot'), { x: -14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .8, ease: ease.out, stagger: .03, delay: .55, overwrite: true }); }
-      (links[curCap] || links[0]).focus({ preventScroll: true }); later(1.05, () => brand($('.n', links[curCap] || links[0])));
+      opener = document.activeElement; menu.hidden = false; menu.scrollTop = 0; lenis && lenis.stop();
+      ambBuild(); mOn = -2; setOn(-1);
+      if (motion) {
+        const [ls, assembled] = layersAt();
+        G.fromTo(menu, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: .8, ease: ease.inOut });
+        G.fromTo(ls, { y: assembled, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.15, ease: ease.out, stagger: { each: .035, from: 'center' }, delay: .3, overwrite: true });
+        G.fromTo($$('#indice .lead'), { autoAlpha: 0 }, { autoAlpha: 1, duration: .6, ease: ease.soft, stagger: .04, delay: 1.05, overwrite: true });
+        G.fromTo($$('#indice .n, #indice .tx, #menu .m-top, #menu .m-quota, #menu .foot'), { x: -14, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: .8, ease: ease.out, stagger: .03, delay: .55, overwrite: true });
+      }
+      /* da tastiera il focus va sul capitolo corrente; col mouse resta sul pannello, senza riquadri */
+      if (kb) (links[curCap] || links[0]).focus({ preventScroll: true }); else menu.focus({ preventScroll: true });
+      later(1.05, () => brand($('.n', links[curCap] || links[0])));
     } else {
+      setOn(-1);
       const done = () => { menu.hidden = true; lenis && lenis.start(); opener && opener.focus && opener.focus({ preventScroll: true }); };
-      if (motion) G.to(menu, { clipPath: 'inset(100% 0% 0% 0%)', duration: .6, ease: ease.inOut, onComplete: done }); else done();
+      if (motion) {
+        const [ls, assembled] = layersAt();
+        G.to(ls, { y: assembled, duration: .45, ease: 'power2.in', overwrite: true });
+        G.to(menu, { clipPath: 'inset(100% 0% 0% 0%)', duration: .6, ease: ease.inOut, delay: .12, onComplete: done });
+      } else done();
     }
   };
-  $('#apri-menu').addEventListener('click', () => setMenu(true));
-  $('#cap-apri').addEventListener('click', () => setMenu(true));
+  $('#apri-menu').addEventListener('click', e => setMenu(true, e.detail === 0));
+  $('#cap-apri').addEventListener('click', e => setMenu(true, e.detail === 0));
   $('#chiudi-menu').addEventListener('click', () => setMenu(false));
   menu.addEventListener('keydown', e => {
     if (e.key === 'Escape') setMenu(false);
@@ -1219,7 +1256,7 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
 
   /* ═══ il calore dei titoli: grigio → arancio metallo → bianco ═══ */
   const PAL = { dark: { dim: [126, 121, 113], ember: [224, 97, 47], bone: [240, 238, 232] }, light: { dim: [140, 132, 121], ember: [169, 59, 19], bone: [26, 23, 20] } };
-  const SCENA = '[data-scena], .striscia, .embargo';
+  const SCENA = '[data-scena], .scena, .servizi-media';
   const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
   const heatColor = (t, C) => t < .5 ? mix(C.dim, C.ember, t / .5) : mix(C.ember, C.bone, (t - .5) / .5);
   const painted = new Set();
@@ -1249,6 +1286,12 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     }
   }
   const flash = (el, dur = .6) => { if (!motion) return; if (!el._chars) split(el); const o = { p: 0 }; paint(el, 0); return G.to(o, { p: 1, duration: dur, ease: ease.soft, onUpdate: () => paint(el, o.p) }); };
+  /* lampo di calore che poi lascia il colore al CSS (menu, valori dei tempi) */
+  const flashClear = el => {
+    if (!motion || !el) return; if (el._fl) el._fl.kill(); if (!el._chars) split(el);
+    const o = { p: 0 }; paint(el, 0);
+    el._fl = G.to(o, { p: 1, duration: .55, ease: ease.soft, onUpdate: () => paint(el, o.p), onComplete: () => { painted.delete(el); el._chars.forEach(c => { c.style.color = ''; c.style.textShadow = ''; }); } });
+  };
 
   /* ═══ luce / buio: la nuova scena si allarga dall'interruttore come una pozza di luce ═══ */
   const temaBtns = $$('.tema'), metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -1277,7 +1320,11 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     items.forEach(() => dots.appendChild(document.createElement('b')));
     const ds = [...dots.children], [prev, next] = $$('.icon-btn', ui);
     const idx = () => { const base = items[0].offsetLeft; let best = 0, bd = 1e9; items.forEach((it, i) => { const d = Math.abs(it.offsetLeft - base - rail.scrollLeft); if (d < bd) { bd = d; best = i; } }); return best; };
-    const upd = () => { const i = idx(); ds.forEach((d, k) => d.classList.toggle('on', k === i)); prev.disabled = i === 0; next.disabled = i === items.length - 1; };
+    const seam = rail.id === 'rail-regia' && $('#cucitura'), nodi = seam ? $$('.nodo', seam) : [];
+    const upd = () => {
+      const i = idx(); ds.forEach((d, k) => d.classList.toggle('on', k === i)); prev.disabled = i === 0; next.disabled = i === items.length - 1;
+      if (seam && mobile.matches) { const m = rail.scrollWidth - rail.clientWidth; seam.style.setProperty('--fp', m > 0 ? (rail.scrollLeft / m).toFixed(3) : 0); nodi.forEach((n, k) => n.classList.toggle('fatto', k <= i)); }
+    };
     rail.addEventListener('scroll', upd, { passive: true });
     $$('.icon-btn', ui).forEach(b => b.addEventListener('click', () => { const i = Math.min(items.length - 1, Math.max(0, idx() + +b.dataset.dir)); rail.scrollTo({ left: items[i].offsetLeft - items[0].offsetLeft, behavior: reduce ? 'auto' : 'smooth' }); }));
     upd();
@@ -1289,32 +1336,90 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     if (anim && motion && mobile.matches) G.from(panels[i].children, { y: 12, autoAlpha: 0, duration: .5, ease: ease.soft, stagger: .04 });
   };
   tabs.forEach((t, i) => { t.addEventListener('click', () => selTab(i, true)); t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (i + 1) % 2; selTab(n, true); tabs[n].focus(); } }); });
-  const accBtns = $$('.g4 .acc-btn');
-  const accMode = () => {
-    const on = matchMedia('(max-width: 800px)').matches;
-    accBtns.forEach(b => { const art = b.closest('article'), panel = $('#' + b.getAttribute('aria-controls')); panel.hidden = on && !art.classList.contains('open'); if (on) { b.disabled = false; b.setAttribute('aria-expanded', art.classList.contains('open')); } else { b.disabled = true; b.removeAttribute('aria-expanded'); } });
+  const modes = () => { root.classList.toggle('tabbed', mobile.matches); selTab(+schede.dataset.i || 0); };
+  mobile.addEventListener('change', modes); modes();
+  /* ═══ modulo «scheda progetto»: si compila a tocchi, si controlla mentre scrivi, parte davvero ═══ */
+  const form = $('#form'), fNome = $('#f-nome'), fMail = $('#f-email'), fTel = $('#f-tel'), fMsg = $('#f-msg'), fAz = $('#f-azienda'), fPriv = $('#f-privacy'), fSend = $('#f-send');
+  const T0 = Date.now(), BOZZA = 'mt-bozza', PH0 = fMsg.placeholder;
+  const PH = {
+    'Prototipo 3D': 'Es. prototipo di suola in E‑TPU per una sneaker donna, taglia 37, entro fine mese. Ho già il disegno.',
+    'Suola in cuoio': 'Es. suola in cuoio cucita a guardolo per una collezione uomo, circa 600 paia, prima campionatura a marzo.',
+    'Stampaggio TPU, EVA, E‑TPU': 'Es. fondo in TPU bicolore per un mocassino: quantità indicative, colori, durezza che cerco.',
+    'Dal design alla produzione': 'Es. ho uno schizzo e una data di presentazione: mi serve tutto, dal disegno alla produzione.',
+    'Collezione Open Market': 'Es. cerco una suola pronta per una sneaker casual, mi serve in tempi brevi.',
+    'Consulenza tecnica': 'Es. vorrei un parere su una suola che in produzione dà problemi di incollaggio.'
   };
-  accBtns.forEach(b => b.addEventListener('click', () => {
-    if (!matchMedia('(max-width: 800px)').matches) return;
-    const art = b.closest('article'), panel = $('#' + b.getAttribute('aria-controls')), open = !art.classList.contains('open');
-    art.classList.toggle('open', open); b.setAttribute('aria-expanded', open); panel.hidden = !open;
-    if (open && motion) G.from(panel.children, { y: 10, autoAlpha: 0, duration: .45, ease: ease.soft, stagger: .05 });
-    remeasure();
-  }));
-  const modes = () => { root.classList.toggle('tabbed', mobile.matches); selTab(+schede.dataset.i || 0); accMode(); };
-  mobile.addEventListener('change', modes); addEventListener('resize', accMode); modes();
-  $('#form').addEventListener('submit', e => {
+  const pick = n => (form.querySelector(`input[name="${n}"]:checked`) || {}).value || '';
+  const vals = () => ({ servizi: $$('#f-servizi input:checked').map(i => i.value), quando: pick('quando'), nome: fNome.value.trim(), azienda: fAz.value.trim(), email: fMail.value.trim(), telefono: fTel.value.trim(), messaggio: fMsg.value.trim(), preferenza: pick('preferenza') || 'Email', privacy: fPriv.checked });
+  const mailOk = v => /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
+  const rules = {
+    nome: () => fNome.value.trim().length >= 2 ? '' : 'Scrivi nome e cognome.',
+    email: () => mailOk(fMail.value.trim()) ? '' : fMail.value.trim() ? 'Controlla l’email: per esempio nome@azienda.it.' : 'Serve un’email per risponderti.',
+    telefono: () => pick('preferenza') !== 'Email' && fTel.value.replace(/\D/g, '').length < 6 ? 'Per richiamarti serve il numero.' : '',
+    privacy: () => fPriv.checked ? '' : 'Serve la tua conferma per poterti rispondere.'
+  };
+  const fieldOf = { nome: fNome, email: fMail, telefono: fTel, privacy: fPriv };
+  const errOf = { nome: $('#e-nome'), email: $('#e-email'), telefono: $('#e-tel'), privacy: $('#e-privacy') };
+  const touched = new Set();
+  const check = (k, show) => {
+    const m = rules[k](), el = fieldOf[k];
+    if (show || touched.has(k)) { errOf[k].textContent = m; el.setAttribute('aria-invalid', !!m); }
+    if (el.type !== 'checkbox') el.classList.toggle('ok-v', !m && !!el.value.trim());
+    return !m;
+  };
+  const avanzamento = () => {
+    const v = vals(), n = [v.nome.length >= 2, mailOk(v.email), v.servizi.length > 0 || v.messaggio.length > 12, v.privacy].filter(Boolean).length;
+    form.style.setProperty('--fp', n / 4); $('#f-prog-n').textContent = n === 4 ? 'Pronta da inviare' : `${n} di 4`;
+  };
+  const adatta = () => {
+    const s = vals().servizi; fMsg.placeholder = (s.length && PH[s[0]]) || PH0;
+    const tel = pick('preferenza') !== 'Email'; $('#tel-opt').textContent = tel ? 'per richiamarti' : 'facoltativo'; fTel.required = tel;
+    if (!tel) { errOf.telefono.textContent = ''; fTel.removeAttribute('aria-invalid'); }
+  };
+  let tBozza = 0;
+  const salva = () => { clearTimeout(tBozza); tBozza = setTimeout(() => { try { const v = vals(); delete v.privacy; localStorage.setItem(BOZZA, JSON.stringify(v)); } catch (e) {} }, 400); };
+  const ripristina = () => {
+    let v; try { v = JSON.parse(localStorage.getItem(BOZZA) || 'null'); } catch (e) {} if (!v) return;
+    $$('#f-servizi input').forEach(i => { i.checked = (v.servizi || []).includes(i.value); });
+    $$('input[name="quando"], input[name="preferenza"]', form).forEach(i => { i.checked = i.value === v[i.name]; });
+    if (!pick('preferenza')) form.querySelector('input[name="preferenza"]').checked = true;
+    fNome.value = v.nome || ''; fAz.value = v.azienda || ''; fMail.value = v.email || ''; fTel.value = v.telefono || ''; fMsg.value = v.messaggio || '';
+    $('#f-bozza').textContent = 'Ho ripreso la bozza che avevi iniziato su questo dispositivo.';
+  };
+  ripristina(); adatta(); avanzamento();
+  form.addEventListener('input', () => { adatta(); avanzamento(); salva(); Object.keys(rules).forEach(k => touched.has(k) && check(k)); });
+  form.addEventListener('change', () => { adatta(); avanzamento(); salva(); });
+  [fNome, fMail, fTel].forEach(el => el.addEventListener('blur', () => { const k = Object.keys(fieldOf).find(x => fieldOf[x] === el); if (el.value.trim() || touched.has(k)) { touched.add(k); check(k, true); } }));
+  /* «Richiedi informazioni» sotto un servizio lo spunta già nel modulo */
+  $$('[data-servizio]').forEach(b => b.addEventListener('click', () => { const cb = $$('#f-servizi input').find(i => i.value === b.dataset.servizio); if (cb && !cb.checked) { cb.checked = true; adatta(); avanzamento(); salva(); } }));
+  const occupato = on => { fSend.setAttribute('aria-busy', on); $$('.lbl > span', fSend).forEach(x => { x.textContent = on ? 'Invio in corso…' : 'Invia la richiesta'; }); };
+  const testo = v => [`Nome: ${v.nome}`, v.azienda ? `Azienda: ${v.azienda}` : null, `Email: ${v.email}`, v.telefono ? `Telefono: ${v.telefono}` : null, v.servizi.length ? `Mi serve: ${v.servizi.join(', ')}` : null, v.quando ? `Tempi: ${v.quando}` : null, `Ricontattami via: ${v.preferenza}`, '', v.messaggio || 'Vorrei parlare di un progetto.'].filter(x => x !== null).join('\n');
+  const mostra = el => { el.hidden = false; el.focus({ preventScroll: true }); if (el.getBoundingClientRect().top < 80 || el.getBoundingClientRect().bottom > innerHeight) scrollToEl(el); };
+  form.addEventListener('submit', async e => {
     e.preventDefault();
-    const nome = $('#f-nome'), mail = $('#f-email');
-    $('#e-nome').textContent = nome.value.trim() ? '' : 'Scrivi il tuo nome e l’azienda.';
-    $('#e-email').textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail.value.trim()) ? '' : 'Serve un’email valida, per esempio nome@azienda.it.';
-    nome.setAttribute('aria-invalid', !!$('#e-nome').textContent); mail.setAttribute('aria-invalid', !!$('#e-email').textContent);
-    if ($('#e-nome').textContent || $('#e-email').textContent) { (nome.value.trim() ? mail : nome).focus(); return; }
-    const testo = `Nome e azienda: ${nome.value.trim()}\nEmail: ${mail.value.trim()}\n\n${$('#f-msg').value.trim() || 'Vorrei parlare di un progetto.'}`;
-    $('#ok-mail').href = 'mailto:mauro.testatonda@gmail.com?subject=' + encodeURIComponent('Richiesta dal sito: ' + nome.value.trim()) + '&body=' + encodeURIComponent(testo);
-    $('#ok-wa').href = 'https://wa.me/393473622388?text=' + encodeURIComponent(testo);
-    $('#ok').hidden = false; $('#ok').focus({ preventScroll: true });
+    $('#ko').hidden = true;
+    Object.keys(rules).forEach(k => touched.add(k));
+    const bad = Object.keys(rules).filter(k => !check(k, true));
+    if (bad.length) { fieldOf[bad[0]].focus(); return; }
+    const v = vals(); occupato(true);
+    let res = null, data = {};
+    try { res = await fetch('/api/contatto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...v, sito: $('#f-sito').value, t: Date.now() - T0 }) }); data = await res.json().catch(() => ({})); } catch (err) {}
+    occupato(false);
+    if (res && res.ok && data.ok) {
+      try { localStorage.removeItem(BOZZA); } catch (err) {}
+      $('#ok-dove').textContent = v.preferenza === 'Email' ? `all’indirizzo ${v.email}` : `al numero ${v.telefono}${v.preferenza === 'WhatsApp' ? ', su WhatsApp' : ''}`;
+      form.classList.add('sent'); mostra($('#ok')); remeasure(); return;
+    }
+    if (res && res.status === 422 && data.errori) {
+      const ks = Object.keys(data.errori).filter(k => errOf[k]); ks.forEach(k => { errOf[k].textContent = data.errori[k]; fieldOf[k].setAttribute('aria-invalid', true); });
+      if (ks[0]) { fieldOf[ks[0]].focus(); return; }
+    }
+    const t = testo(v);
+    $('#ok-mail').href = 'mailto:mauro.testatonda@gmail.com?subject=' + encodeURIComponent('Richiesta dal sito: ' + v.nome + (v.azienda ? ' (' + v.azienda + ')' : '')) + '&body=' + encodeURIComponent(t);
+    $('#ok-wa').href = 'https://wa.me/393473622388?text=' + encodeURIComponent(t);
+    mostra($('#ko'));
   });
+  $('#ok-nuova').addEventListener('click', () => { form.reset(); form.classList.remove('sent'); $('#ok').hidden = true; touched.clear(); Object.values(errOf).forEach(x => { x.textContent = ''; }); $$('.ok-v', form).forEach(x => x.classList.remove('ok-v')); adatta(); avanzamento(); remeasure(); fNome.focus(); });
   $$('[data-copy]').forEach(b => b.addEventListener('click', () => {
     const el = document.getElementById(b.dataset.copy), txt = el.textContent.trim(), lab = b.querySelector('.draw') || b, old = lab.textContent;
     const sel = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); lab.textContent = 'Selezionato'; later(1.6, () => lab.textContent = old); };
@@ -1344,19 +1449,21 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     }
   });
 
-  /* ═══ blog: anteprima che segue il puntatore (desktop) ═══ */
-  const box = $('#preview');
-  if (motion && fine.matches && box) {
-    const img = $('img', box), qx = G.quickTo(box, 'x', { duration: .6, ease: ease.soft }), qy = G.quickTo(box, 'y', { duration: .6, ease: ease.soft }), qr = G.quickTo(box, 'rotate', { duration: .8, ease: ease.soft });
-    let lx = 0, px = 0, py = 0;
-    const list = $('#articoli');
-    addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; qx(px + 40); qy(py); qr(G.utils.clamp(-10, 10, (px - lx) * .6)); lx = px; }, { passive: true });
-    const show = e => { img.src = e.currentTarget.dataset.preview; G.to(box, { autoAlpha: 1, scale: 1, duration: .5, ease: ease.out }); };
-    const hide = () => G.to(box, { autoAlpha: 0, scale: .85, duration: .4, ease: ease.out });
-    $$('a[data-preview]', list).forEach(a => { a.addEventListener('pointerenter', show); });
-    list.addEventListener('pointerleave', hide);
-    onScroll(() => { if (G.getProperty(box, 'autoAlpha') > 0 && !list.contains(document.elementFromPoint(px, py))) hide(); });
-  }
+  /* ═══ tempi: il righello dei giorni scorre; il prototipo 3D è pronto quando l'altro è appena partito ═══ */
+  const tempi = $('#tempi'), giorno = $('#t-giorno');
+  const corsie = $$('#tempi .rowt').map(r => ({ r, a: +r.dataset.a, b: +r.dataset.b, fill: $('.fill', r), range: $('.range', r), v: $('.v', r), done: null }));
+  const race = d => {
+    tempi.style.setProperty('--tp', (d / 15).toFixed(4)); tempi.style.setProperty('--tv', d > .05 && d < 14.95 ? 1 : 0);
+    giorno.textContent = Math.min(15, Math.floor(d + .001));
+    corsie.forEach(o => {
+      o.fill.style.width = (Math.min(d, o.a) / 15 * 100).toFixed(2) + '%';
+      o.range.style.left = (o.a / 15 * 100).toFixed(2) + '%'; o.range.style.width = (Math.max(0, Math.min(d, o.b) - o.a) / 15 * 100).toFixed(2) + '%';
+      const done = d >= o.b - .001; if (done !== o.done) { const first = o.done !== null; o.done = done; o.r.classList.toggle('done', done); if (done && first && motion) flashClear(o.v); }
+    });
+  };
+  race(15);
+  /* senza movimento la cucitura della regia è già tutta cucita */
+  if (!motion) { const c = $('#cucitura'); c.style.setProperty('--fp', 1); $$('.nodo', c).forEach(n => n.classList.add('fatto')); }
 
   if (!motion) return; /* —— da qui in giù solo con movimento —— */
   $$('.label > b').forEach(b => ST.create({ trigger: b, start: 'top 86%', once: true, onEnter: () => brand(b) }));
@@ -1433,11 +1540,9 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
       tl.fromTo(sw, { xPercent: -120, autoAlpha: 1 }, { xPercent: 120, duration: 1.25, ease: ease.soft }, .4).set(sw, { autoAlpha: 0 });
     }
   });
-  G.utils.toArray('.tempi .bar i').forEach((b, i) => G.fromTo(b, { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: ease.out, delay: i * .15, scrollTrigger: { trigger: '#tempi', start: 'top 80%', once: true } }));
+  race(0);
+  ST.create({ trigger: '#tempi', start: 'top 80%', end: 'bottom 40%', scrub: .5, onUpdate: s => race(s.progress * 15), onRefresh: s => race(s.progress * 15) });
 
-  /* ═══ marquee dei partner: accelera con la velocità dello scroll ═══ */
-  const mq = G.to('#marquee-track', { xPercent: -50, ease: 'none', duration: 32, repeat: -1 });
-  onScroll(({ v }) => { const dir = v < 0 ? -1 : 1; G.to(mq, { timeScale: dir * (1 + Math.min(Math.abs(v) / 8, 5)), duration: .4, overwrite: true }); });
 
   /* ═══ SIGNATURE: l'occhio di bue. Idle + puntatore + scroll, solo transform ═══ */
   const stage = $('#hero-stage'), heroImg = $('#hero-bg'), torch = $('#torch');
@@ -1481,11 +1586,36 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
         const i = Math.min(2, Math.floor(s.progress * 3 * .999)); if (i === cur) return;
         fari[cur].classList.remove('on'); fari[i].classList.add('on'); const from = cur; cur = i; faroIn(i, from);
       } });
-      /* parallasse leggera sulle immagini dei servizi */
-      const par = $$('[data-par]').map(img => G.fromTo(img, { yPercent: -6 }, { yPercent: 6, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+      /* regia: il film scorre in orizzontale mentre scendi; la cucitura si scalda fino alla fase in scena */
+      const film = $('#film'), track = $('#rail-regia'), scn = $$('.scena', track), cuc = $('#cucitura'), nodi = $$('.nodo', cuc);
+      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+      const sizeFilm = () => film.style.setProperty('--film-h', Math.round(innerHeight + dist()) + 'px');
+      let PP = [0, .33, .66, 1], onK = -1;
+      const geo = () => { const d = dist() || 1, fx = innerWidth * .56; PP = scn.map(sc => G.utils.clamp(0, 1, (sc.offsetLeft + sc.offsetWidth / 2 - fx) / d)); };
+      const scena = p => {
+        let k = 0; PP.forEach((v, i) => { if (p >= v - .0001) k = i; });
+        const nx = PP[k + 1] ?? 1, f = nx > PP[k] ? G.utils.clamp(0, 1, (p - PP[k]) / (nx - PP[k])) : 1;
+        cuc.style.setProperty('--fp', Math.min(1, (k + f) / 4).toFixed(4));
+        if (k !== onK) { onK = k; scn.forEach((sc, i) => sc.classList.toggle('on', i === k)); nodi.forEach((n, i) => n.classList.toggle('fatto', i <= k)); }
+      };
+      sizeFilm();
+      const filmTw = G.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: film, start: 'top top', end: 'bottom bottom', scrub: .6, invalidateOnRefresh: true,
+        onRefreshInit: sizeFilm, onRefresh: s => { geo(); scena(s.progress); }, onUpdate: s => scena(s.progress) } });
+      geo(); scena(0);
+      const undoFilm = () => { filmTw.scrollTrigger && filmTw.scrollTrigger.kill(); filmTw.kill(); G.set(track, { clearProps: 'transform' }); film.style.removeProperty('--film-h'); scn.forEach(sc => sc.classList.remove('on')); onK = -1; };
+      /* servizi: la lista scorre, la foto resta sul banco e cambia con un taglio dal basso */
+      const sv = $$('.servizio'), sList = $('#rail-servizi'), frame = $('#servizi-media .frame');
+      if (!frame.children.length) { sv.forEach(a => { const im = $('.img img', a).cloneNode(); im.alt = ''; im.removeAttribute('loading'); frame.appendChild(im); }); const c = document.createElement('span'); c.className = 'cap'; frame.appendChild(c); }
+      const sImgs = $$('img', frame), sCap = $('.cap', frame); let sk = -1;
+      const showSv = k => { if (k === sk) return; const pr = sk; sk = k; sv.forEach((a, i) => a.classList.toggle('on', i === k)); sImgs.forEach((im, i) => { im.classList.toggle('on', i === k); im.classList.toggle('via', i === pr); }); sCap.textContent = sv[k].dataset.capImg || ''; };
+      showSv(0);
+      const svST = sv.map((a, i) => ST.create({ trigger: a, start: 'top 55%', end: 'bottom 55%', onToggle: s => s.isActive && showSv(i) }));
+      svST.push(ST.create({ trigger: sList, start: 'top 55%', end: 'bottom 55%', onUpdate: s => sList.style.setProperty('--sp', s.progress.toFixed(4)) }));
+      const undoServizi = () => { svST.forEach(t => t.kill()); sv.forEach(a => a.classList.remove('on')); sk = -1; };
+
       /* finale: le mani sulla suola passano dallo sfocato al nitido (due immagini, niente blur animato) */
       const fin = G.fromTo('#fin-bg', { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, ease: 'none', scrollTrigger: { trigger: '.finale', start: 'top 80%', end: 'top 5%', scrub: true } });
-      return () => { stF.kill(); T.heroP = 0; };
+      return () => { stF.kill(); T.heroP = 0; undoFilm(); undoServizi(); };
     },
     '(max-width: 900px)': () => {
       const fin = G.fromTo('#fin-bg', { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, ease: ease.soft, scrollTrigger: { trigger: '.finale', start: 'top 70%', once: true } });
@@ -1530,6 +1660,7 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
     G.ticker.add(loadTick);
   }
 
+  ST.addEventListener('refresh', () => { measure(); chapters(S); });
   addEventListener('load', () => ST.refresh());
 })();
 </script>

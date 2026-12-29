@@ -4,6 +4,8 @@
    - genera una pagina per ogni storia in content/storie/*.json  →  /storie/<slug>
    - genera l'archivio  →  /storie
    - inserisce le ultime tre storie nella home, tra <!-- STORIE:START --> e <!-- STORIE:END -->
+   - scrive sitemap.xml, robots.txt e il feed RSS /storie/feed.xml, con i dati strutturati per Google
+   Indicizzazione: aperta di default. Con la variabile ANTEPRIMA=1 il sito resta nascosto ai motori.
    Le storie si scrivono dal pannello /admin (Sveltia CMS): ogni salvataggio è un commit su GitHub
    e Vercel rilancia questo script. In locale:  node build.mjs  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, rmSync, existsSync, statSync } from 'node:fs';
@@ -18,6 +20,13 @@ const SITE = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL
 const WA = '393473622388';
 const PARTNER = { delpapa: 'https://www.delpapa.com/', dami: 'https://dami.it/' };
 const warn = m => console.warn('⚠︎  ' + m);
+const ANTEPRIMA = /^(1|true|si|sì|yes)$/i.test(process.env.ANTEPRIMA || '');
+const ROBOTS = ANTEPRIMA ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1';
+const AUTORE = 'Mauro Testatonda';
+/* dati del titolare (P.IVA, indirizzo): si compilano dal pannello, voce «Dati del sito» */
+const SITO = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'content', 'sito.json'), 'utf8')); } catch (e) { return {}; } })();
+const ld = o => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
+const xml = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /* ——— copia ——— */
 function copyDir(src, dst) {
@@ -119,7 +128,7 @@ const ARR_R = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true" focusable
 const ARR_L = '<svg class="arr" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M14 8H3M7 4 3 8l4 4"/></svg>';
 const ARR_UP = '<svg class="arr up" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12L12 4M5.5 4H12v6.5"/></svg>';
 
-function head({ title, description, image, url, type = 'website' }) {
+function head({ title, description, image, url, type = 'website', extra = '' }) {
   return `<!doctype html>
 <html lang="it">
 <head>
@@ -127,7 +136,8 @@ function head({ title, description, image, url, type = 'website' }) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<meta name="robots" content="noindex, nofollow">
+<meta name="robots" content="${ROBOTS}">
+<meta name="author" content="${AUTORE}">
 <meta name="theme-color" content="#0B0B0A">
 <meta name="color-scheme" content="dark light">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -139,14 +149,18 @@ function head({ title, description, image, url, type = 'website' }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:image" content="${esc(abs(image || '/og.jpg'))}">
-${url && SITE ? `<meta property="og:url" content="${esc(SITE + url)}">\n<link rel="canonical" href="${esc(SITE + url)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300..600&display=swap">
-${THEME_BOOT}
+${url ? `<meta property="og:url" content="${esc(SITE + url)}">\n<link rel="canonical" href="${esc(SITE + url)}">\n` : ''}<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${esc(abs(image || '/og.jpg'))}">
+<link rel="alternate" type="application/rss+xml" title="Storie di Scarpe" href="/storie/feed.xml">
+<link rel="preload" href="/fonts/instrument-serif-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+${extra}${THEME_BOOT}
 <link rel="stylesheet" href="/css/storie.css">
 </head>`;
 }
+const datiFiscali = () => [SITO.partita_iva && `P.IVA ${esc(SITO.partita_iva)}`, SITO.indirizzo && esc(SITO.indirizzo)].filter(Boolean).map(x => ' · ' + x).join('');
 const temaBtn = `<button class="tema" type="button" aria-pressed="false" aria-label="Luce: accendi la luce, tema chiaro"><span class="lamp" aria-hidden="true"></span><span class="lbl draw">Luce</span></button>`;
 function nav(current) {
   return `<a class="skip" href="#main">Vai ai contenuti</a>
@@ -154,7 +168,7 @@ function nav(current) {
   <div class="bar">
     <div class="lt"><a class="back" href="/#blog">${ARR_L}<span class="draw">Il sito</span></a>${current !== 'index' ? `<a class="navlink" href="/storie"><span class="draw">Tutte le storie</span></a>` : ''}</div>
     <a class="wm" href="/"><span class="m">Mauro Testatonda</span><span class="s">Storie di Scarpe</span></a>
-    <div class="rt"><a class="cta" href="/#contatti"><span class="draw">Parliamone</span></a>${temaBtn}</div>
+    <div class="rt"><a class="cta" href="/#contatti"><span class="draw">Parliamone</span></a></div>
   </div>
 </header>`;
 }
@@ -163,14 +177,15 @@ function footer() {
   <div class="inner grid">
     <div>
       <a class="wm" href="/">Mauro Testatonda</a>
-      <p class="small">Suole per il lusso · Distretto calzaturiero Fermano‑Maceratese, Marche.</p>
+      <p class="small">Suole per il lusso · Distretto calzaturiero Fermano‑Maceratese, Marche${datiFiscali()}.</p>
     </div>
     <nav aria-label="Link">
       <a href="/storie">Storie di Scarpe</a>
       <a href="${PARTNER.delpapa}" target="_blank" rel="noopener">Del Papa ↗</a>
       <a href="${PARTNER.dami}" target="_blank" rel="noopener">Da.Mi ↗</a>
       <a href="/#contatti">Parliamone</a>
-      <a href="/">Torna al sito</a>
+      <a href="/privacy">Privacy</a>
+      ${temaBtn}
     </nav>
   </div>
 </footer>`;
@@ -188,7 +203,18 @@ function paginaStoria(s, prev, next) {
   const url = `/storie/${s.slug}`;
   const share = `https://wa.me/?text=${encodeURIComponent(s.titolo + (SITE ? ' — ' + SITE + url : ''))}`;
   const card = (p, dir) => p ? `<a class="vicina ${dir}" href="/storie/${p.slug}"><span class="ph hov"><img src="${esc(img(p.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="label">${dir === 'prev' ? 'Storia precedente' : 'Storia successiva'}</span><span class="t">${esc(p.titolo)}</span></span></a>` : '<span></span>';
-  return `${head({ title: `${s.titolo} · Storie di Scarpe`, description: s.sommario || s.titolo, image: s.copertina, url, type: 'article' })}
+  const persona = { '@type': 'Person', '@id': SITE + '/#mauro', name: AUTORE, url: SITE + '/' };
+  const dati = ld({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'BlogPosting', '@id': SITE + url + '#storia', headline: s.titolo, description: s.sommario || undefined, image: [abs(img(s.copertina)), ...s.galleria.map(g => abs(img(g.foto)))],
+      datePublished: s.data ? s.data.iso : undefined, dateModified: (parseDate(s.aggiornata) || s.data || {}).iso, inLanguage: 'it-IT', articleSection: s.rubrica || undefined,
+      wordCount: plain(s.corpo).split(/\s+/).filter(Boolean).length, timeRequired: `PT${s.min}M`, author: persona, publisher: persona,
+      mainEntityOfPage: { '@type': 'WebPage', '@id': SITE + url }, isPartOf: { '@type': 'Blog', '@id': SITE + '/storie#blog', name: 'Storie di Scarpe' } },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
+      { '@type': 'ListItem', position: 2, name: 'Storie di Scarpe', item: SITE + '/storie' },
+      { '@type': 'ListItem', position: 3, name: s.titolo, item: SITE + url }] }] });
+  const meta = [s.data && `<meta property="article:published_time" content="${s.data.iso}">`, s.rubrica && `<meta property="article:section" content="${esc(s.rubrica)}">`, `<meta property="article:author" content="${AUTORE}">`].filter(Boolean).join('\n');
+  return `${head({ title: `${s.titolo} · Storie di Scarpe`, description: s.sommario || s.titolo, image: s.copertina, url, type: 'article', extra: meta + '\n' + dati + '\n' })}
 <body class="pg-storia">
 ${nav('storia')}
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
@@ -220,6 +246,7 @@ ${s.galleria.length ? `  <section class="s-gallery wrap" aria-label="Galleria fo
     </div>
   </footer>
 </article>
+<nav class="briciole wrap" aria-label="Sei qui"><ol><li><a href="/">Home</a></li><li><a href="/storie">Storie di Scarpe</a></li><li aria-current="page">${esc(s.titolo)}</li></ol></nav>
 <nav class="vicine wrap" aria-label="Altre storie"><div class="inner">${card(prev, 'prev')}${card(next, 'next')}</div></nav>
 <p class="tutte wrap"><a class="btn" href="/storie"><span class="lbl">Tutte le storie</span>${ARR_R}</a></p>
 </main>
@@ -246,7 +273,12 @@ function paginaArchivio(storie) {
         </span>
       </a>
     </li>`;
-  return `${head({ title: 'Storie di Scarpe · Mauro Testatonda', description: 'Opinioni e analisi dal banco di lavoro: suole tecniche, suole d’archivio, le voci della filiera.', url: '/storie' })}
+  const dati = ld({ '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Blog', '@id': SITE + '/storie#blog', name: 'Storie di Scarpe', url: SITE + '/storie', inLanguage: 'it-IT', description: 'Opinioni e analisi dal banco di lavoro di Mauro Testatonda.',
+      author: { '@type': 'Person', '@id': SITE + '/#mauro', name: AUTORE },
+      blogPost: storie.map(s => ({ '@type': 'BlogPosting', headline: s.titolo, url: SITE + '/storie/' + s.slug, datePublished: s.data ? s.data.iso : undefined, image: abs(img(s.copertina)) })) },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' }, { '@type': 'ListItem', position: 2, name: 'Storie di Scarpe', item: SITE + '/storie' }] }] });
+  return `${head({ title: 'Storie di Scarpe · Mauro Testatonda', description: 'Opinioni e analisi dal banco di lavoro: suole tecniche, suole d’archivio, le voci della filiera.', url: '/storie', extra: dati + '\n' })}
 <body class="pg-archivio">
 ${nav('index')}
 <main id="main" tabindex="-1">
@@ -279,7 +311,8 @@ ${footer()}
 /* ——— righe della home (relative alla radice: la home sta in /) ——— */
 function righeHome(storie) {
   if (!storie.length) return `<li class="vuoto"><p>Le prime storie arrivano presto.</p></li>`;
-  return storie.slice(0, 3).map(s => `<li><a href="/storie/${s.slug}" data-preview="${esc(img(s.copertina))}"><img class="thumb" src="${esc(img(s.copertina))}" alt="" loading="lazy"><span class="pil">${esc(s.rubrica || 'Storia')}${s.data ? `<time datetime="${s.data.iso}">${dataBreve(s.data)}</time>` : ''}</span><h3>${esc(s.titolo)}</h3><span class="go">Leggi <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span></a></li>`).join('\n      ');
+  const go = '<span class="go">Leggi<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span>';
+  return storie.slice(0, 3).map(s => `<li class="card"><a href="/storie/${s.slug}"><span class="ph hov"><img src="${esc(img(s.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="pil">${esc(s.rubrica || 'Storia')}</span><h3>${esc(s.titolo)}</h3>${s.sommario ? `<span class="som">${esc(s.sommario)}</span>` : '<span></span>'}<span class="meta"><span>${s.data ? `<time datetime="${s.data.iso}">${dataBreve(s.data)}</time> · ` : ''}${s.min} min</span>${go}</span></span></a></li>`).join('\n      ');
 }
 
 /* ——— via ——— */
@@ -298,4 +331,24 @@ else warn('index.html: segnaposto STORIE non trovati, la home resta com’è');
 if (SITE) home = home.replace('content="/og.jpg"', `content="${SITE}/og.jpg"`);
 writeFileSync(homeFile, home);
 
-console.log(`✓ dist/ pronto · ${storie.length} ${storie.length === 1 ? 'storia pubblicata' : 'storie pubblicate'}${SITE ? ' · ' + SITE : ''}`);
+/* segnaposto nelle pagine statiche (home, privacy, 404) */
+for (const f of readdirSync(OUT).filter(f => f.endsWith('.html'))) {
+  const file = join(OUT, f); let h = readFileSync(file, 'utf8');
+  h = h.replaceAll('__ROBOTS__', f === '404.html' ? 'noindex' : ROBOTS).replaceAll('__SITE__', SITE).replaceAll('<!--DATI-FISCALI-->', datiFiscali())
+       .replaceAll('__TITOLARE__', esc(SITO.titolare || AUTORE)).replaceAll('__PIVA__', esc(SITO.partita_iva || '[P.IVA da inserire]')).replaceAll('__INDIRIZZO__', esc(SITO.indirizzo || '[indirizzo della sede da inserire]'));
+  writeFileSync(file, h);
+}
+if (!SITO.partita_iva || !SITO.indirizzo) warn('content/sito.json: mancano P.IVA o indirizzo (obbligatori nel footer e nella privacy). Si compilano dal pannello, «Dati del sito».');
+
+/* robots.txt, sitemap.xml, feed RSS */
+writeFileSync(join(OUT, 'robots.txt'), ANTEPRIMA ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n${SITE ? `\nSitemap: ${SITE}/sitemap.xml\n` : ''}`);
+if (SITE) {
+  const oggi = new Date().toISOString().slice(0, 10), ultima = storie[0] && storie[0].data ? storie[0].data.iso : oggi;
+  const urls = [{ loc: '/', mod: ultima, pri: '1.0' }, { loc: '/storie', mod: ultima, pri: '0.8' },
+    ...storie.map(s => ({ loc: `/storie/${s.slug}`, mod: (parseDate(s.aggiornata) || s.data || {}).iso || oggi, pri: '0.7', imgs: [s.copertina, ...s.galleria.map(g => g.foto)] })), { loc: '/privacy', mod: oggi, pri: '0.2' }];
+  writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(u => `  <url><loc>${xml(SITE + u.loc)}</loc><lastmod>${u.mod}</lastmod><priority>${u.pri}</priority>${(u.imgs || []).filter(Boolean).map(i => `<image:image><image:loc>${xml(abs(img(i)))}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
+  const rfc = p => p ? new Date(Date.UTC(p.y, p.m - 1, p.d, 8)).toUTCString() : new Date().toUTCString();
+  writeFileSync(join(OUT, 'storie', 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>Storie di Scarpe · Mauro Testatonda</title>\n  <link>${SITE}/storie</link>\n  <atom:link href="${SITE}/storie/feed.xml" rel="self" type="application/rss+xml"/>\n  <description>Opinioni e analisi dal banco di lavoro: suole tecniche, suole d’archivio, le voci della filiera.</description>\n  <language>it-it</language>\n${storie.slice(0, 20).map(s => `  <item>\n    <title>${xml(s.titolo)}</title>\n    <link>${SITE}/storie/${s.slug}</link>\n    <guid isPermaLink="true">${SITE}/storie/${s.slug}</guid>\n    <pubDate>${rfc(s.data)}</pubDate>\n    ${s.rubrica ? `<category>${xml(s.rubrica)}</category>\n    ` : ''}<description>${xml(s.sommario || '')}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`);
+} else warn('indirizzo del sito sconosciuto (SITE_URL o VERCEL_PROJECT_PRODUCTION_URL): niente sitemap né feed, canonical relativi');
+
+console.log(`✓ dist/ pronto · ${storie.length} ${storie.length === 1 ? 'storia pubblicata' : 'storie pubblicate'}${SITE ? ' · ' + SITE : ''} · ${ANTEPRIMA ? 'ANTEPRIMA: nascosto ai motori di ricerca' : 'indicizzabile'}`);
