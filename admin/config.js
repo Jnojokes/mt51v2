@@ -67,6 +67,22 @@ window.CMS_CONFIG = {
         },
         { name: 'pubblicata', label: 'Visibile sul sito', widget: 'boolean', default: true, hint: 'Spegni per tenerla come bozza: resta qui ma non compare sul sito.' }
       ]
+    },
+    {
+      name: 'impostazioni',
+      label: 'Dati del sito',
+      description: 'Dati obbligatori per legge: compaiono nel footer di ogni pagina e nell’informativa privacy.',
+      editor: { preview: false },
+      files: [
+        {
+          name: 'sito', label: 'Titolare, P.IVA e sede', file: 'content/sito.json', format: 'json',
+          fields: [
+            { name: 'titolare', label: 'Titolare', widget: 'string', default: 'Mauro Testatonda', hint: 'Il nome della ditta o della persona, come in visura camerale.' },
+            { name: 'partita_iva', label: 'Partita IVA', widget: 'string', required: false, pattern: ['^(IT)?\\d{11}$', 'Sono 11 cifre, eventualmente precedute da IT.'], hint: 'Obbligatoria sul sito di chi ha partita IVA.' },
+            { name: 'indirizzo', label: 'Sede', widget: 'string', required: false, hint: 'Via, numero, CAP, città e provincia. Esempio: Via Roma 1, 63900 Fermo (FM).' }
+          ]
+        }
+      ]
     }
   ]
 };

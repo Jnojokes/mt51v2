@@ -1,46 +1,88 @@
-# Anteprima del sito di Mauro Testatonda
+# Il sito di Mauro Testatonda
 
-Questa cartella è il sito pronto per Vercel: una pagina statica (HTML, immagini, nessuna build).
-È un'**anteprima riservata**: Google non la indicizza (`robots.txt`, meta `noindex` e header
-`X-Robots-Tag`). Chi ha il link la vede.
+Sito statico pubblicato da Vercel. A ogni modifica su GitHub (ramo `main`) Vercel esegue
+`node build.mjs`, che prepara la cartella `dist/` e la mette online da sola. Non serve installare nulla:
+la build usa solo Node.
 
-## Metterla online (GitHub → Vercel)
+## Pubblicare una storia (il pannello)
 
-1. **GitHub**: in alto a destra **+ → New repository**. Nome consigliato `maurotestatonda-anteprima`,
-   visibilità **Private**, senza README. Crea.
-2. Nella pagina del repository vuoto clicca **uploading an existing file**, trascina **tutto il
-   contenuto** di questa cartella (non la cartella stessa: `index.html` deve stare alla radice),
-   poi **Commit changes**.
-3. **Vercel** (vercel.com, accesso con GitHub): **Add New… → Project**, scegli il repository
-   (se non compare: **Adjust GitHub App Permissions** e autorizza quel repository).
-4. Impostazioni: **Framework Preset: Other**, Build Command vuoto, Output Directory vuoto
-   (la radice). **Deploy**.
-5. Dopo un minuto hai l'indirizzo `https://<nome-progetto>.vercel.app`.
+1. Apri **`https://<dominio>/admin`** e scegli **Accedi con GitHub**.
+2. **Storie di Scarpe → Nuova storia**: titolo, rubrica, copertina, testo, foto della galleria.
+3. **Pubblica**. Dopo circa un minuto la storia è sul sito, in home, nella sitemap e nel feed RSS.
 
-Da qui in poi ogni file caricato o modificato su GitHub ripubblica il sito da solo.
+Per tenerla come bozza spegni **Visibile sul sito**. In **Dati del sito** si compilano titolare,
+partita IVA e sede: compaiono nel footer di ogni pagina e nell'informativa privacy.
 
-## Dopo il primo deploy
+## Configurazione una tantum
 
-- **Anteprima sui social e su WhatsApp**: l'immagine `og.jpg` funziona meglio con l'indirizzo
-  completo. Mandami l'URL di Vercel e rigenero `index.html` con il link assoluto.
-- **Dominio** (es. maurotestatonda.it): Vercel → Project → Settings → Domains.
+### 1. Accesso al pannello (GitHub OAuth)
 
-## Prima di aprirlo a tutti
+1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
+   - Homepage URL: `https://<dominio>`
+   - Authorization callback URL: `https://<dominio>/api/callback`
+2. Copia il **Client ID**, genera un **Client secret**.
+3. Vercel → Project → **Settings → Environment Variables**:
 
-- Consenso scritto di Mauro per le immagini AI che lo ritraggono.
-- Privacy policy pubblicata (nel footer c'è ancora «in arrivo»).
-- Invio del modulo: oggi prepara il messaggio e lo fa partire dall'email o da WhatsApp di chi scrive.
-  Il sito non salva nessun dato. Per un invio diretto serve un servizio esterno (lo configuriamo insieme).
-- Per renderlo indicizzabile: togliere `<meta name="robots" ...>` da `index.html`, cambiare
-  `robots.txt` in `Allow: /`, togliere l'header `X-Robots-Tag` da `vercel.json`, aggiungere sitemap.
+| Variabile | Valore |
+|---|---|
+| `OAUTH_GITHUB_CLIENT_ID` | il Client ID |
+| `OAUTH_GITHUB_CLIENT_SECRET` | il Client secret |
+| `CMS_UTENTI_AMMESSI` | facoltativo: gli username GitHub ammessi, separati da virgola |
+
+Chi entra nel pannello deve avere accesso in scrittura al repository.
+
+### 2. Invio del modulo contatti (Resend)
+
+1. Crea un account su resend.com e una **API key**.
+2. In **Domains** aggiungi il dominio del sito e inserisci i record DNS che Resend indica.
+   Senza dominio verificato, `onboarding@resend.dev` recapita solo all'email dell'account Resend.
+3. Variabili su Vercel:
+
+| Variabile | Valore |
+|---|---|
+| `RESEND_API_KEY` | la chiave |
+| `CONTATTI_DA` | per esempio `Sito Mauro Testatonda <sito@<dominio>>` |
+| `CONTATTI_A` | facoltativo, predefinito `mauro.testatonda@gmail.com` |
+
+Finché la chiave manca, il modulo non perde nulla: propone di inviare lo stesso testo via email o WhatsApp.
+Dopo aver aggiunto le variabili fai **Redeploy**.
+
+### 3. Indirizzo e indicizzazione
+
+- `SITE_URL` (es. `https://maurotestatonda.it`): rende assoluti canonical, sitemap e feed.
+  Su Vercel, se manca, si usa da solo l'indirizzo di produzione del progetto.
+- `ANTEPRIMA=1`: tiene il sito fuori da Google (`noindex` su ogni pagina, `robots.txt` chiuso).
+  Senza questa variabile il sito è **indicizzabile**.
+- Dopo il lancio: aggiungi il dominio a Google Search Console e invia `https://<dominio>/sitemap.xml`.
+
+## Prova in locale
+
+```
+node build.mjs        # crea dist/
+npx serve dist        # oppure qualsiasi server statico
+```
+
+Il modulo e il login del pannello funzionano solo su Vercel (`vercel dev` in locale).
 
 ## Cosa c'è dentro
 
 | File | A cosa serve |
 |---|---|
-| `index.html` | la pagina (GSAP e Lenis caricati da CDN) |
-| `img/` | le immagini WebP |
-| `mauro-testatonda.vcf` | il biglietto da visita del tasto «Salva il contatto» |
-| `og.jpg`, `favicon.svg`, `favicon-32.png`, `apple-touch-icon.png` | anteprima social e icone |
-| `404.html` | la pagina «Il palco è vuoto» |
-| `vercel.json`, `robots.txt` | header (noindex, cache, vCard) e blocco motori di ricerca |
+| `index.html` | la home |
+| `privacy.html` | l'informativa privacy (`/privacy`) |
+| `content/storie/*.json` | le storie, scritte dal pannello |
+| `content/sito.json` | titolare, P.IVA e sede |
+| `build.mjs` | genera pagine delle storie, archivio, sitemap, feed RSS, robots.txt |
+| `css/storie.css`, `js/storie.js` | stile e script delle pagine storie e privacy |
+| `admin/` | il pannello (Sveltia CMS) |
+| `api/auth.js`, `api/callback.js` | login GitHub per il pannello |
+| `api/contatto.js` | invio delle richieste del modulo |
+| `fonts/`, `js/vendor/` | caratteri e librerie serviti dal sito: nessuna chiamata a servizi esterni |
+| `img/`, `img/partner/`, `img/storie/` | immagini del sito, loghi dei partner, foto caricate dal pannello |
+| `vercel.json` | build, header di sicurezza, cache |
+
+## Prima di aprirlo a tutti
+
+- Compila partita IVA e sede in **Dati del sito**: sono obbligatorie nel footer.
+- Consenso scritto di Mauro per le immagini AI che lo ritraggono.
+- Rileggi le tre storie di esempio: sono bozze da completare con la sua voce.

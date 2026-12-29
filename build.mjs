@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, 'dist');
 const STORIE_DIR = join(ROOT, 'content', 'storie');
-const SKIP = new Set(['dist', 'node_modules', '.git', '.github', '.vercel', 'content', 'api', 'build.mjs', 'LEGGIMI.md', '.gitignore', '.DS_Store', 'package.json', 'package-lock.json']);
+const SKIP = new Set(['dist', 'node_modules', '.git', '.github', '.vercel', 'content', 'api', 'build.mjs', 'LEGGIMI.md', '.gitignore', '.DS_Store', 'package.json', 'package-lock.json', 'vercel.json']);
 const SITE = (process.env.SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? 'https://' + process.env.VERCEL_PROJECT_PRODUCTION_URL : '')).replace(/\/$/, '');
 const WA = '393473622388';
 const PARTNER = { delpapa: 'https://www.delpapa.com/', dami: 'https://dami.it/' };
@@ -205,7 +205,7 @@ function paginaStoria(s, prev, next) {
   const card = (p, dir) => p ? `<a class="vicina ${dir}" href="/storie/${p.slug}"><span class="ph hov"><img src="${esc(img(p.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="label">${dir === 'prev' ? 'Storia precedente' : 'Storia successiva'}</span><span class="t">${esc(p.titolo)}</span></span></a>` : '<span></span>';
   const persona = { '@type': 'Person', '@id': SITE + '/#mauro', name: AUTORE, url: SITE + '/' };
   const dati = ld({ '@context': 'https://schema.org', '@graph': [
-    { '@type': 'BlogPosting', '@id': SITE + url + '#storia', headline: s.titolo, description: s.sommario || undefined, image: [abs(img(s.copertina)), ...s.galleria.map(g => abs(img(g.foto)))],
+    { '@type': 'BlogPosting', '@id': SITE + url + '#storia', headline: s.titolo, description: s.sommario || undefined, image: [...new Set([s.copertina, ...s.galleria.map(g => g.foto)].map(u => abs(img(u))))],
       datePublished: s.data ? s.data.iso : undefined, dateModified: (parseDate(s.aggiornata) || s.data || {}).iso, inLanguage: 'it-IT', articleSection: s.rubrica || undefined,
       wordCount: plain(s.corpo).split(/\s+/).filter(Boolean).length, timeRequired: `PT${s.min}M`, author: persona, publisher: persona,
       mainEntityOfPage: { '@type': 'WebPage', '@id': SITE + url }, isPartOf: { '@type': 'Blog', '@id': SITE + '/storie#blog', name: 'Storie di Scarpe' } },
@@ -284,8 +284,9 @@ ${nav('index')}
 <main id="main" tabindex="-1">
   <header class="a-head wrap">
     <div class="inner">
-      <p class="label"><b class="marchio">07</b>Storie di Scarpe</p>
-      <h1 class="display heat" data-heat>Trend e innovazione, tra passato e <em>futuro.</em></h1>
+      <p class="label">Il blog di Mauro Testatonda</p>
+      <h1 class="display heat" data-heat>Storie di <em>Scarpe.</em></h1>
+      <p class="sott">Trend e innovazione, tra passato e futuro.</p>
       <p class="lead">Ogni quindici giorni un’opinione o un’analisi dal banco di lavoro: una suola tecnica appena nata, una suola d’archivio di vent’anni fa, le voci della filiera.</p>
       ${rubriche.length > 1 ? `<div class="filtri" role="group" aria-label="Filtra per rubrica"><button type="button" aria-pressed="true" data-filtro="">Tutte <i>${storie.length}</i></button>${rubriche.map(r => `<button type="button" aria-pressed="false" data-filtro="${esc(r)}">${esc(r)} <i>${storie.filter(s => s.rubrica === r).length}</i></button>`).join('')}</div>` : ''}
     </div>
@@ -345,7 +346,7 @@ writeFileSync(join(OUT, 'robots.txt'), ANTEPRIMA ? 'User-agent: *\nDisallow: /\n
 if (SITE) {
   const oggi = new Date().toISOString().slice(0, 10), ultima = storie[0] && storie[0].data ? storie[0].data.iso : oggi;
   const urls = [{ loc: '/', mod: ultima, pri: '1.0' }, { loc: '/storie', mod: ultima, pri: '0.8' },
-    ...storie.map(s => ({ loc: `/storie/${s.slug}`, mod: (parseDate(s.aggiornata) || s.data || {}).iso || oggi, pri: '0.7', imgs: [s.copertina, ...s.galleria.map(g => g.foto)] })), { loc: '/privacy', mod: oggi, pri: '0.2' }];
+    ...storie.map(s => ({ loc: `/storie/${s.slug}`, mod: (parseDate(s.aggiornata) || s.data || {}).iso || oggi, pri: '0.7', imgs: [...new Set([s.copertina, ...s.galleria.map(g => g.foto)])] })), { loc: '/privacy', mod: oggi, pri: '0.2' }];
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n${urls.map(u => `  <url><loc>${xml(SITE + u.loc)}</loc><lastmod>${u.mod}</lastmod><priority>${u.pri}</priority>${(u.imgs || []).filter(Boolean).map(i => `<image:image><image:loc>${xml(abs(img(i)))}</image:loc></image:image>`).join('')}</url>`).join('\n')}\n</urlset>\n`);
   const rfc = p => p ? new Date(Date.UTC(p.y, p.m - 1, p.d, 8)).toUTCString() : new Date().toUTCString();
   writeFileSync(join(OUT, 'storie', 'feed.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n  <title>Storie di Scarpe · Mauro Testatonda</title>\n  <link>${SITE}/storie</link>\n  <atom:link href="${SITE}/storie/feed.xml" rel="self" type="application/rss+xml"/>\n  <description>Opinioni e analisi dal banco di lavoro: suole tecniche, suole d’archivio, le voci della filiera.</description>\n  <language>it-it</language>\n${storie.slice(0, 20).map(s => `  <item>\n    <title>${xml(s.titolo)}</title>\n    <link>${SITE}/storie/${s.slug}</link>\n    <guid isPermaLink="true">${SITE}/storie/${s.slug}</guid>\n    <pubDate>${rfc(s.data)}</pubDate>\n    ${s.rubrica ? `<category>${xml(s.rubrica)}</category>\n    ` : ''}<description>${xml(s.sommario || '')}</description>\n  </item>`).join('\n')}\n</channel>\n</rss>\n`);

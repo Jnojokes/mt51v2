@@ -1,4 +1,7 @@
 /* Storie di Scarpe: pagine articolo e archivio. Stessa materia della home: buio, cuoio, metallo caldo. */
+@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-latin.woff2) format("woff2")}
+@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(/fonts/instrument-serif-italic-latin.woff2) format("woff2")}
+@font-face{font-family:"Geist";font-style:normal;font-weight:300 600;font-display:swap;src:url(/fonts/geist-latin.woff2) format("woff2")}
 :root{
   --ink:#0B0B0A;--ink-2:#141311;--ink-3:#1C1A17;--bone:#F0EEE8;--ash:#A9A49C;--dim:#7E7971;
   --line:rgba(var(--bone-rgb),.13);--ember:#E0612F;--ember-hi:#FFB28C;--on-ember:#160A06;
@@ -168,7 +171,8 @@ html[data-theme="light"] .tema .lamp::after{scale:.35}
 /* ——— archivio ——— */
 .a-head{padding-block:clamp(60px,10vw,150px) clamp(30px,5vw,70px)}
 .a-head .label{display:flex;align-items:center;margin:0}
-.a-head h1{font-size:clamp(2.6rem,6.4vw,6.4rem);margin:22px 0 0;max-width:14ch}
+.a-head h1{font-size:clamp(3.1rem,9vw,9.4rem);line-height:.9;margin:22px 0 0;max-width:none}
+.a-head .sott{font-family:var(--f-display);font-size:clamp(1.45rem,2.4vw,2.2rem);line-height:1.15;color:var(--bone);margin:24px 0 0}
 .filtri{display:flex;flex-wrap:wrap;gap:8px;margin-top:38px}
 .filtri button{min-height:44px;padding:0 16px;border:1px solid var(--line);background:rgba(var(--bone-rgb),.02);cursor:pointer;font:500 .7rem var(--f-ui);letter-spacing:.18em;text-transform:uppercase;color:var(--ash);transition:color .25s,border-color .25s,background .25s;border-radius:999px}
 .filtri button i{font-style:normal;font-family:var(--f-display);font-size:1.1em;letter-spacing:0;margin-left:4px;color:var(--dim)}
@@ -233,3 +237,24 @@ html.motion .s-cover[data-reveal].in img{scale:1}
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation:none!important}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+
+/* ——— briciole di pane (anche per Google) ——— */
+.briciole{padding-block:0 8px}
+.briciole ol{list-style:none;margin:0 auto;padding:0;max-width:1440px;display:flex;flex-wrap:wrap;gap:6px 10px;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.briciole li + li::before{content:"/";margin-right:10px;color:var(--line)}
+.briciole a{color:var(--ash);text-decoration:none}
+@media (hover:hover){.briciole a:hover{color:var(--bone)}}
+.briciole [aria-current]{color:var(--dim);max-width:46ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* interruttore luce nel footer */
+.foot .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
+@media (hover:hover){.foot .tema:hover{color:var(--bone)}}
+/* pagina privacy */
+.legale{padding-block:clamp(56px,9vw,120px) clamp(60px,9vw,120px)}
+.legale .col{padding-inline:max(var(--pad),12px)}
+.legale h1{font-size:clamp(2.6rem,6vw,5rem);margin:18px 0 0}
+.legale .lead{margin-bottom:clamp(30px,5vw,60px)}
+.legale .prose > p:first-child::first-letter{float:none;font:inherit;margin:0;color:inherit}
+.legale .prose dl{margin:0;border-top:1px solid var(--line)}
+.legale .prose dt{font-weight:500;color:var(--bone);padding-top:14px}
+.legale .prose dd{margin:4px 0 0;padding-bottom:14px;border-bottom:1px solid var(--line);color:var(--ash)}
+.legale .agg{margin-top:2.4em;font-size:.85rem;color:var(--dim)}

@@ -300,7 +300,7 @@ html.nav-solid .nav::before{opacity:0}
   #capitoli .segs{flex-direction:column;gap:5px}
   #capitoli .segs b{width:2px;height:16px}
   #capitoli .segs b i{transform-origin:top;transform:scaleY(0)}
-  #capitoli .nome{position:absolute;right:calc(100% + 12px);top:50%;opacity:0;translate:6px -50%;transition:opacity .25s,translate .35s var(--e-soft);text-shadow:0 0 10px rgba(var(--ink-rgb),.9)}
+  #capitoli .nome{position:absolute;right:calc(100% + 14px);top:50%;opacity:0;translate:6px -50%;transition:opacity .25s,translate .35s var(--e-soft);white-space:nowrap;padding:8px 14px;border-radius:999px;background:rgba(var(--ink-rgb),.9);border:1px solid rgba(var(--bone-rgb),.08);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);pointer-events:none}
   #capitoli:hover .nome,#capitoli.flash .nome,#capitoli .apri:focus-visible .nome{opacity:1;translate:0 -50%}
   #capitoli .segs b{transition:background .3s}
   @media (hover:hover){#capitoli .apri:hover .segs b{background:rgba(var(--bone-rgb),.55)}}
@@ -427,7 +427,7 @@ html:not(.storymode) .story-ui{display:none!important}
 .scena p{margin:8px 0 0;font-size:.95rem;color:var(--ash);max-width:34ch;transition:opacity .6s var(--e-soft),translate .7s var(--e-out)}
 @media (min-width:901px){
   html.forgia .film{height:var(--film-h,320vh)}
-  html.forgia .film-stage{position:sticky;top:0;height:100svh;display:grid;align-content:center;padding-block:76px 26px;overflow:clip}
+  html.forgia .film-stage{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding-block:76px 26px;overflow:clip;clip-path:inset(0 calc(var(--railw,104px) - 10px) 0 0)}
   html.forgia .film-track{padding-inline:max(calc(var(--pad) + var(--gut-l)),calc((100vw - 1440px) / 2 + var(--pad))) 24vw;will-change:transform}
   html.forgia .scena{width:clamp(440px,44vw,720px);height:min(66svh,660px)}
   html.forgia .scena img{filter:brightness(.55) saturate(.8);scale:1.08}
@@ -532,7 +532,7 @@ html:not(.storymode) .story-ui{display:none!important}
 .socio > a,.socio > div{display:grid;grid-template-rows:96px auto auto 1fr;gap:10px;height:100%;padding:30px clamp(16px,2.6vw,38px) 30px;text-decoration:none}
 .socio .logo{display:flex;align-items:center}
 .socio .logo img{width:auto;max-height:66px;filter:brightness(0) invert(.93);opacity:.92;transition:opacity .3s}
-.socio .logo img.sq{max-height:58px}
+.socio .logo img.sq{max-height:72px}
 .socio .logo .nome{font-family:var(--f-display);font-size:clamp(2.2rem,3.2vw,3.1rem);line-height:1;letter-spacing:-.01em}
 .socio p{margin:0;color:var(--ash);font-size:.95rem}
 .socio .vai{align-self:end;justify-self:start;display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:.72rem;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--bone)}
@@ -568,7 +568,7 @@ html[data-theme="light"] .socio .logo img{filter:brightness(0);opacity:.85}
 .gar p{margin:0;color:var(--ash);font-size:.95rem;max-width:30ch}
 @media (hover:hover){.gar:hover::before{border-color:rgba(224,97,47,.5)}}
 @media (min-width:901px) and (max-width:1180px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.gar{min-height:240px}}
-@media (max-width:900px){.g4.rail > *{flex-basis:78%}.gar{min-height:250px}}
+@media (max-width:900px){.g4.rail{display:flex}.g4.rail > *{flex-basis:78%}.gar{min-height:250px}}
 .dignita{position:relative;background:var(--ink);min-height:80svh;display:grid;place-items:center;text-align:center;overflow:clip}
 .dignita img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45}
 .dignita .display{position:relative;font-size:var(--fs-mega);max-width:12ch;margin:0;padding-inline:var(--gut-l) var(--gut-r)}
@@ -576,7 +576,9 @@ html[data-theme="light"] .socio .logo img{filter:brightness(0);opacity:.85}
 /* ——— storie di scarpe: tre schede chiare, l'archivio a un clic ——— */
 .blog{padding-block:clamp(80px,12vw,170px)}
 .blog .head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px clamp(26px,5vw,80px);align-items:end}
-.blog h2{font-size:var(--fs-h2);margin:18px 0 0;max-width:14ch}
+.blog h2{font-size:var(--fs-mega);line-height:.9;margin:18px 0 0;max-width:none;white-space:nowrap}
+.blog .head .sott{font-family:var(--f-display);font-size:clamp(1.45rem,2.1vw,2rem);line-height:1.15;color:var(--bone)}
+@media (max-width:900px){.blog .head{grid-template-columns:1fr}.blog h2{font-size:clamp(3.1rem,15vw,5.4rem)}}
 .blog .head .txt{display:grid;gap:22px;justify-items:start}
 .blog .head p{color:var(--ash);max-width:44ch;margin:0}
 .articoli{list-style:none;padding:0;margin:clamp(40px,6vw,80px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
@@ -593,7 +595,7 @@ html[data-theme="light"] .socio .logo img{filter:brightness(0);opacity:.85}
 .card .go svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6;transition:translate .35s var(--e-out)}
 @media (hover:hover){.card a:hover{border-color:rgba(224,97,47,.45)}.card a:hover h3{color:var(--ember)}.card a:hover .go svg{translate:4px 0}}
 .card a:focus-visible{outline-offset:4px}
-@media (max-width:900px){.blog .head{grid-template-columns:1fr}.articoli.rail > *{flex-basis:84%}}
+@media (max-width:900px){.blog .head{grid-template-columns:1fr}.articoli.rail{display:flex}.articoli.rail > *{flex-basis:84%}}
 
 /* ——— finale + contatti ——— */
 .finale{position:relative;background:var(--ink);min-height:130svh;display:grid;align-items:center;overflow:clip}
@@ -980,8 +982,8 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
 <section class="blog pelle wrap" id="blog" data-cap="Storie di Scarpe">
   <div class="inner">
     <div class="head">
-      <div><span class="label"><b>07</b>Storie di Scarpe</span><h2 class="display heat" data-heat>Trend e innovazione, tra passato e <em>futuro.</em></h2></div>
-      <div class="txt"><p>Ogni quindici giorni un’opinione o un’analisi dal banco di lavoro: una suola tecnica appena nata, una suola d’archivio di vent’anni fa, le voci della filiera.</p><a class="btn" href="/storie">Tutte le storie</a></div>
+      <div><span class="label"><b>07</b>Il blog</span><h2 class="display heat" data-heat>Storie di <em>Scarpe.</em></h2></div>
+      <div class="txt"><p class="sott">Trend e innovazione, tra passato e futuro.</p><p>Ogni quindici giorni un’opinione o un’analisi dal banco di lavoro: una suola tecnica appena nata, una suola d’archivio di vent’anni fa, le voci della filiera.</p><a class="btn" href="/storie">Tutte le storie</a></div>
     </div>
     <ul class="articoli rail" id="articoli">
       <!-- STORIE:START -->
@@ -1588,10 +1590,10 @@ footer .tema{color:var(--ash);font-size:.72rem;letter-spacing:.2em}
       } });
       /* regia: il film scorre in orizzontale mentre scendi; la cucitura si scalda fino alla fase in scena */
       const film = $('#film'), track = $('#rail-regia'), scn = $$('.scena', track), cuc = $('#cucitura'), nodi = $$('.nodo', cuc);
-      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+      const dist = () => { const l = scn[scn.length - 1]; return Math.max(0, Math.round(l.offsetLeft + l.offsetWidth - (innerWidth - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--railw')) || 0) - 24))); };
       const sizeFilm = () => film.style.setProperty('--film-h', Math.round(innerHeight + dist()) + 'px');
       let PP = [0, .33, .66, 1], onK = -1;
-      const geo = () => { const d = dist() || 1, fx = innerWidth * .56; PP = scn.map(sc => G.utils.clamp(0, 1, (sc.offsetLeft + sc.offsetWidth / 2 - fx) / d)); };
+      const geo = () => { const d = dist() || 1, fx = innerWidth * .62; PP = scn.map(sc => G.utils.clamp(0, 1, (sc.offsetLeft + sc.offsetWidth / 2 - fx) / d)); };
       const scena = p => {
         let k = 0; PP.forEach((v, i) => { if (p >= v - .0001) k = i; });
         const nx = PP[k + 1] ?? 1, f = nx > PP[k] ? G.utils.clamp(0, 1, (p - PP[k]) / (nx - PP[k])) : 1;
