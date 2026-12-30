@@ -8,7 +8,7 @@ la build usa solo Node.
 
 1. Apri **`https://<dominio>/admin`** e scrivi la **password**. Non serve un account GitHub.
 2. **Storie di Scarpe → Nuova storia**: titolo, rubrica, copertina, testo, foto della galleria.
-3. **Pubblica**. Dopo circa un minuto la storia è sul sito, in home, nella sitemap e nel feed RSS.
+3. **Salva**. Dopo circa un minuto la storia è sul sito, in home, nella sitemap e nel feed RSS.
 
 Per tenerla come bozza spegni **Visibile sul sito**. In **Dati del sito** si compilano titolare,
 partita IVA e sede: compaiono nel footer di ogni pagina e nell'informativa privacy.
