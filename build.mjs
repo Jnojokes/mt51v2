@@ -177,7 +177,7 @@ function footer() {
   <div class="inner grid">
     <div>
       <a class="wm" href="/">Mauro Testatonda</a>
-      <p class="small">Suole per il lusso · Distretto calzaturiero Fermano‑Maceratese, Marche${datiFiscali()}.</p>
+      <p class="small">Suole per calzature · Distretto calzaturiero Fermano‑Maceratese, Marche${datiFiscali()}.</p>
     </div>
     <nav aria-label="Link">
       <a href="/storie">Storie di Scarpe</a>
