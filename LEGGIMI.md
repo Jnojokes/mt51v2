@@ -6,7 +6,7 @@ la build usa solo Node.
 
 ## Pubblicare una storia (il pannello)
 
-1. Apri **`https://<dominio>/admin`** e scegli **Accedi con GitHub**.
+1. Apri **`https://<dominio>/admin`** e scrivi la **password**. Non serve un account GitHub.
 2. **Storie di Scarpe → Nuova storia**: titolo, rubrica, copertina, testo, foto della galleria.
 3. **Pubblica**. Dopo circa un minuto la storia è sul sito, in home, nella sitemap e nel feed RSS.
 
@@ -15,21 +15,23 @@ partita IVA e sede: compaiono nel footer di ogni pagina e nell'informativa priva
 
 ## Configurazione una tantum
 
-### 1. Accesso al pannello (GitHub OAuth)
+### 1. Accesso al pannello (password)
 
-1. GitHub → **Settings → Developer settings → OAuth Apps → New OAuth App**.
-   - Homepage URL: `https://<dominio>`
-   - Authorization callback URL: `https://<dominio>/api/callback`
-2. Copia il **Client ID**, genera un **Client secret**.
-3. Vercel → Project → **Settings → Environment Variables**:
+1. GitHub → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
+   - Repository access: **Only select repositories** → questo repository
+   - Permissions → Repository → **Contents: Read and write**
+2. Vercel → Project → **Settings → Environment Variables**, ambiente Production:
 
 | Variabile | Valore |
 |---|---|
-| `OAUTH_GITHUB_CLIENT_ID` | il Client ID |
-| `OAUTH_GITHUB_CLIENT_SECRET` | il Client secret |
-| `CMS_UTENTI_AMMESSI` | facoltativo: gli username GitHub ammessi, separati da virgola |
+| `PANNELLO_PASSWORD` | la password per chi pubblica, almeno 12 caratteri |
+| `PANNELLO_GITHUB_TOKEN` | la chiave appena creata |
 
-Chi entra nel pannello deve avere accesso in scrittura al repository.
+3. **Redeploy**.
+
+Chi conosce la password può modificare il sito: il browser da cui entra riceve la chiave e la conserva
+finché si esce dal pannello. Per togliere l'accesso a tutti cambia la password **e** rigenera la chiave.
+Quando la chiave scade il pannello lo dice: creane una nuova, aggiorna la variabile e fai Redeploy.
 
 ### 2. Invio del modulo contatti (Resend)
 
@@ -62,7 +64,7 @@ node build.mjs        # crea dist/
 npx serve dist        # oppure qualsiasi server statico
 ```
 
-Il modulo e il login del pannello funzionano solo su Vercel (`vercel dev` in locale).
+Il modulo e l'accesso al pannello funzionano solo su Vercel (`vercel dev` in locale).
 
 ## Cosa c'è dentro
 
@@ -75,7 +77,7 @@ Il modulo e il login del pannello funzionano solo su Vercel (`vercel dev` in loc
 | `build.mjs` | genera pagine delle storie, archivio, sitemap, feed RSS, robots.txt |
 | `css/storie.css`, `js/storie.js` | stile e script delle pagine storie e privacy |
 | `admin/` | il pannello (Sveltia CMS) |
-| `api/auth.js`, `api/callback.js` | login GitHub per il pannello |
+| `api/accesso.js` | controlla la password del pannello |
 | `api/contatto.js` | invio delle richieste del modulo |
 | `fonts/`, `js/vendor/` | caratteri e librerie serviti dal sito: nessuna chiamata a servizi esterni |
 | `img/`, `img/partner/`, `img/storie/` | immagini del sito, loghi dei partner, foto caricate dal pannello |

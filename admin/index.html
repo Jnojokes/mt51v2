@@ -7,20 +7,46 @@
 <title>Pannello · Storie di Scarpe</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  /* attesa mentre il pannello si carica: stessa luce del sito */
+  /* accesso e attesa: stessa luce del sito */
   html,body{margin:0;height:100%;background:#0B0B0A;color:#F0EEE8;font:300 16px/1.6 "Helvetica Neue",Arial,sans-serif}
-  #attesa{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px}
-  #attesa b{display:block;font:400 2rem Georgia,serif;margin-bottom:8px}
-  #attesa span{font-size:.8rem;color:#A9A49C}
+  #accesso,#attesa{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px;overflow:auto}
+  #attesa{text-align:center}
+  [hidden]{display:none!important}
+  #accesso form{box-sizing:border-box;width:100%;max-width:360px}
+  h1,#attesa b{display:block;font:400 2rem/1.2 Georgia,serif;margin:0 0 8px}
+  #accesso p{margin:0 0 28px;color:#A9A49C}
+  #attesa span{font-size:.9rem;color:#A9A49C}
+  label{display:block;margin-bottom:8px}
+  .campo{display:flex;border:1px solid #6B665F;background:#151513}
+  .campo:focus-within{outline:2px solid #E2632F;outline-offset:2px}
+  .campo input{flex:1;min-width:0;padding:14px;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:18px}
+  .campo button{border:0;background:none;color:#C9C4BB;font:inherit;font-size:14px;padding:0 14px;cursor:pointer}
+  .entra{width:100%;margin-top:16px;padding:15px;border:0;background:#E2632F;color:#0B0B0A;font:inherit;font-size:18px;font-weight:500;cursor:pointer}
+  .entra:disabled{opacity:.6;cursor:default}
+  button:focus-visible{outline:2px solid #F0EEE8;outline-offset:2px}
+  #errore{margin:16px 0 0;color:#FF9A78}
 </style>
 </head>
 <body>
-<div id="attesa"><div><b>Storie di Scarpe</b><span>Apro il pannello…</span></div></div>
+<div id="accesso" hidden>
+  <form method="post">
+    <h1>Storie di Scarpe</h1>
+    <p>Scrivi la password per pubblicare sul sito.</p>
+    <input type="text" name="username" value="storie-di-scarpe" autocomplete="username" hidden>
+    <label for="password">Password</label>
+    <div class="campo">
+      <input id="password" name="password" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required>
+      <button type="button" id="mostra" aria-controls="password">Mostra</button>
+    </div>
+    <button class="entra">Entra</button>
+    <div id="errore" role="alert"></div>
+  </form>
+</div>
+<div id="attesa" hidden><div><b>Storie di Scarpe</b><span>Apro il pannello…</span></div></div>
 <script>window.CMS_MANUAL_INIT = true;</script>
 <script src="/admin/config.js"></script>
-<script src="https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js"></script>
-<script>
-  CMS.init({ config: window.CMS_CONFIG }).then(() => { const a = document.getElementById('attesa'); a && a.remove(); });
-</script>
+<script src="/admin/accesso.js"
+  data-cms="https://unpkg.com/@sveltia/cms@5.27.1/dist/sveltia-cms.js"
+  data-integrity="sha384-M8FwC+wUBD+LivZorHB9tQl1rUjA7zTathvBXVtwosATHUvOpNeD/Nsf37RsCPtl"></script>
 </body>
 </html>

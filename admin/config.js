@@ -1,6 +1,6 @@
 /* Configurazione del pannello «Storie di Scarpe» (Sveltia CMS).
-   È qui e non in config.yml perché l'indirizzo del login (base_url) dev'essere quello del sito
-   da cui apri il pannello: vercel.app oggi, il dominio definitivo domani, senza toccare nulla. */
+   Si entra con la password (admin/accesso.js e api/accesso.js): chi scrive non usa GitHub.
+   È qui e non in config.yml perché site_url dev'essere quello del sito da cui apri il pannello. */
 window.CMS_CONFIG = {
   load_config_file: false,
   locale: 'it',
@@ -12,8 +12,6 @@ window.CMS_CONFIG = {
     name: 'github',
     repo: 'Jnojokes/mt51v2',
     branch: 'main',
-    base_url: location.origin,      /* il login passa da /api/auth sullo stesso sito */
-    auth_endpoint: 'api/auth',
     commit_messages: {
       create: 'Nuova storia: {{slug}}',
       update: 'Storia aggiornata: {{slug}}',
