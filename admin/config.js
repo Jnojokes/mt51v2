@@ -48,6 +48,7 @@ window.CMS_CONFIG = {
         { name: 'sommario', label: 'Sommario', widget: 'text', maxlength: 240, hint: 'Due righe che invogliano a leggere. Compaiono nell’elenco e nell’anteprima su WhatsApp.' },
         { name: 'copertina', label: 'Foto di copertina', widget: 'image', hint: 'Trascina qui la foto (va bene anche dal telefono). Orizzontale rende meglio.' },
         { name: 'copertina_alt', label: 'Cosa si vede nella foto', widget: 'string', required: false, hint: 'Una frase per chi non vede l’immagine. Esempio: «Suola in cuoio con la cucitura del guardolo».' },
+        { name: 'copertina_intera', label: 'Copertina verticale, senza ritaglio', widget: 'boolean', default: false, required: false, hint: 'Accendi per locandine e immagini verticali: si vedono intere, invece che tagliate in orizzontale.' },
         {
           name: 'corpo', label: 'Testo', widget: 'richtext',
           buttons: ['bold', 'italic', 'link', 'heading-two', 'heading-three', 'bulleted-list', 'numbered-list', 'quote'],
