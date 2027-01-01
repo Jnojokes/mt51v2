@@ -142,9 +142,9 @@ function head({ title, description, image, url, type = 'website', extra = '' }) 
 <meta name="author" content="${AUTORE}">
 <meta name="theme-color" content="#0B0B0A">
 <meta name="color-scheme" content="dark light">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
 <meta property="og:type" content="${type}">
 <meta property="og:locale" content="it_IT">
 <meta property="og:site_name" content="Mauro Testatonda">
