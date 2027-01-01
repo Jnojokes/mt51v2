@@ -47,8 +47,6 @@ const dataLunga = p => p ? `${p.d} ${MESI[p.m - 1]} ${p.y}` : '';
 const dataBreve = p => p ? `${p.d} ${MESI[p.m - 1].slice(0, 3)} ${p.y}` : '';
 const abs = u => (!u || /^https?:/i.test(u) || !SITE) ? u : SITE + (u.startsWith('/') ? u : '/' + u);
 const img = u => { if (!u) return ''; if (/^https?:/i.test(u)) return u; return u.startsWith('/') ? u : '/' + u; };
-/* copertina_intera: locandine e immagini verticali, mostrate senza ritaglio */
-const intera = s => s.copertina_intera === true ? ' intera' : '';
 const safeUrl = u => { u = String(u || '').trim(); if (/^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto|tel):/i.test(u)) return '#'; return u; };
 
 /* ——— markdown essenziale (quello che produce l'editor del pannello) ——— */
@@ -118,7 +116,7 @@ function leggiStorie() {
     if (!d.titolo || !d.copertina) { warn(`${f}: manca il titolo o la foto di copertina, la salto`); continue; }
     const data = parseDate(d.data);
     if (!data) warn(`${f}: data mancante o non valida`);
-    for (const u of [d.copertina, ...(d.galleria || []).map(g => g && g.foto)]) if (u && !/^https?:/i.test(u) && !existsSync(join(ROOT, u.replace(/^\//, '')))) warn(`${f}: la foto ${u} non c'è nel repository`);
+    for (const u of [d.copertina, d.firma && d.firma.foto, ...(d.galleria || []).map(g => g && g.foto)]) if (u && !/^https?:/i.test(u) && !existsSync(join(ROOT, u.replace(/^\//, '')))) warn(`${f}: la foto ${u} non c'è nel repository`);
     out.push({ slug, ...d, data, galleria: (d.galleria || []).filter(g => g && g.foto), min: minuti(d.corpo) });
   }
   return out.sort((a, b) => (b.data ? b.data.iso : '').localeCompare(a.data ? a.data.iso : '') || a.titolo.localeCompare(b.titolo, 'it'));
@@ -204,7 +202,7 @@ const lightbox = `<dialog class="lightbox" id="lightbox" aria-label="Foto ingran
 function paginaStoria(s, prev, next) {
   const url = `/storie/${s.slug}`;
   const share = `https://wa.me/?text=${encodeURIComponent(s.titolo + (SITE ? ' — ' + SITE + url : ''))}`;
-  const card = (p, dir) => p ? `<a class="vicina ${dir}" href="/storie/${p.slug}"><span class="ph hov${intera(p)}"><img src="${esc(img(p.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="label">${dir === 'prev' ? 'Storia precedente' : 'Storia successiva'}</span><span class="t">${esc(p.titolo)}</span></span></a>` : '<span></span>';
+  const card = (p, dir) => p ? `<a class="vicina ${dir}" href="/storie/${p.slug}"><span class="ph hov"><img src="${esc(img(p.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="label">${dir === 'prev' ? 'Storia precedente' : 'Storia successiva'}</span><span class="t">${esc(p.titolo)}</span></span></a>` : '<span></span>';
   const persona = { '@type': 'Person', '@id': SITE + '/#mauro', name: AUTORE, url: SITE + '/' };
   const dati = ld({ '@context': 'https://schema.org', '@graph': [
     { '@type': 'BlogPosting', '@id': SITE + url + '#storia', headline: s.titolo, description: s.sommario || undefined, image: [...new Set([s.copertina, ...s.galleria.map(g => g.foto)].map(u => abs(img(u))))],
@@ -222,6 +220,7 @@ ${nav('storia')}
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 <main id="main" tabindex="-1">
 <article class="storia">
+  <figure class="s-cover wrap${s.copertina_verticale ? ' cover-naturale' : ''}" data-reveal><div class="frame"><img src="${esc(img(s.copertina))}" alt="${esc(s.copertina_alt || '')}" fetchpriority="high"></div></figure>
   <header class="s-head wrap">
     <div class="col">
       <p class="kick"><a class="label hot" href="/storie"><b class="marchio">07</b>Storie di Scarpe</a>${s.rubrica ? `<span class="label">${esc(s.rubrica)}</span>` : ''}</p>
@@ -230,11 +229,16 @@ ${nav('storia')}
       <p class="meta label">${s.data ? `<time datetime="${s.data.iso}">${dataLunga(s.data)}</time><span aria-hidden="true">·</span>` : ''}<span>${s.min} min di lettura</span><span aria-hidden="true">·</span><span>Mauro Testatonda</span></p>
     </div>
   </header>
-  <figure class="s-cover wrap${intera(s)}" data-reveal><div class="frame"><img src="${esc(img(s.copertina))}" alt="${esc(s.copertina_alt || '')}" fetchpriority="high"></div></figure>
   <div class="s-body wrap"><div class="prose">
 ${markdown(s.corpo)}
   </div></div>
-${s.galleria.length ? `  <section class="s-gallery wrap" aria-label="Galleria fotografica">
+${s.firma && s.firma.nome ? `  <aside class="s-firma wrap" aria-label="Firma">
+    <div class="s-firma-in">
+      <p class="s-firma-nome display">${esc(s.firma.nome)}</p>
+      ${s.firma.foto ? `<img src="${esc(img(s.firma.foto))}" alt="${esc(s.firma.alt || s.firma.nome)}" loading="lazy">` : ''}
+    </div>
+  </aside>
+` : ''}${s.galleria.length ? `  <section class="s-gallery wrap" aria-label="Galleria fotografica">
     <div class="col-w"><p class="label"><b class="marchio">${String(s.galleria.length).padStart(2, '0')}</b>Dal banco di lavoro</p>
     <div class="griglia n${Math.min(s.galleria.length, 4)}">${s.galleria.map(g => `<figure data-reveal><button class="zoom hov" type="button" aria-label="Ingrandisci la foto${g.didascalia ? ': ' + esc(g.didascalia) : ''}"><img src="${esc(img(g.foto))}" alt="${esc(g.didascalia || '')}" loading="lazy"></button>${g.didascalia ? `<figcaption>${esc(g.didascalia)}</figcaption>` : ''}</figure>`).join('')}</div></div>
   </section>
@@ -265,7 +269,7 @@ function paginaArchivio(storie) {
   const rubriche = [...new Set(storie.map(s => s.rubrica).filter(Boolean))];
   const scheda = (s, i) => `<li class="scheda${i === 0 ? ' prima' : ''}" data-rubrica="${esc(s.rubrica || '')}" data-reveal>
       <a href="/storie/${s.slug}">
-        <span class="ph hov${intera(s)}"><img src="${esc(img(s.copertina))}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}"></span>
+        <span class="ph hov"><img src="${esc(img(s.copertina))}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}"></span>
         <span class="tx">
           <span class="pil">${esc(s.rubrica || 'Storia')}</span>
           <span class="t">${esc(s.titolo)}</span>
@@ -315,7 +319,7 @@ ${footer()}
 function righeHome(storie) {
   if (!storie.length) return `<li class="vuoto"><p>Le prime storie arrivano presto.</p></li>`;
   const go = '<span class="go">Leggi<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4"/></svg></span>';
-  return storie.slice(0, 3).map(s => `<li class="card"><a href="/storie/${s.slug}"><span class="ph hov${intera(s)}"><img src="${esc(img(s.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="pil">${esc(s.rubrica || 'Storia')}</span><h3>${esc(s.titolo)}</h3>${s.sommario ? `<span class="som">${esc(s.sommario)}</span>` : '<span></span>'}<span class="meta"><span>${s.data ? `<time datetime="${s.data.iso}">${dataBreve(s.data)}</time> · ` : ''}${s.min} min</span>${go}</span></span></a></li>`).join('\n      ');
+  return storie.slice(0, 3).map(s => `<li class="card"><a href="/storie/${s.slug}"><span class="ph hov"><img src="${esc(img(s.copertina))}" alt="" loading="lazy"></span><span class="tx"><span class="pil">${esc(s.rubrica || 'Storia')}</span><h3>${esc(s.titolo)}</h3>${s.sommario ? `<span class="som">${esc(s.sommario)}</span>` : '<span></span>'}<span class="meta"><span>${s.data ? `<time datetime="${s.data.iso}">${dataBreve(s.data)}</time> · ` : ''}${s.min} min</span>${go}</span></span></a></li>`).join('\n      ');
 }
 
 /* ——— via ——— */

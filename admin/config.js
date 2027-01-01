@@ -48,7 +48,6 @@ window.CMS_CONFIG = {
         { name: 'sommario', label: 'Sommario', widget: 'text', maxlength: 240, hint: 'Due righe che invogliano a leggere. Compaiono nell’elenco e nell’anteprima su WhatsApp.' },
         { name: 'copertina', label: 'Foto di copertina', widget: 'image', hint: 'Trascina qui la foto (va bene anche dal telefono). Orizzontale rende meglio.' },
         { name: 'copertina_alt', label: 'Cosa si vede nella foto', widget: 'string', required: false, hint: 'Una frase per chi non vede l’immagine. Esempio: «Suola in cuoio con la cucitura del guardolo».' },
-        { name: 'copertina_intera', label: 'Copertina verticale, senza ritaglio', widget: 'boolean', default: false, required: false, hint: 'Accendi per locandine e immagini verticali: si vedono intere, invece che tagliate in orizzontale.' },
         {
           name: 'corpo', label: 'Testo', widget: 'richtext',
           buttons: ['bold', 'italic', 'link', 'heading-two', 'heading-three', 'bulleted-list', 'numbered-list', 'quote'],
@@ -64,6 +63,16 @@ window.CMS_CONFIG = {
             { name: 'didascalia', label: 'Didascalia', widget: 'string', required: false }
           ]
         },
+        {
+          name: 'firma', label: 'Firma in fondo all’articolo', widget: 'object', required: false,
+          hint: 'Facoltativa. Compare dopo il testo: prima il nome, sotto la foto. Se la lasci vuota l’articolo finisce come prima.',
+          fields: [
+            { name: 'nome', label: 'Nome', widget: 'string', required: false, default: 'Mauro Testatonda' },
+            { name: 'foto', label: 'Foto della firma', widget: 'image', required: false, hint: 'Verticale, viso ravvicinato. Compare sotto il nome, larga 168 pixel.' },
+            { name: 'alt', label: 'Cosa si vede nella foto', widget: 'string', required: false, hint: 'Una frase per chi non vede l’immagine.' }
+          ]
+        },
+        { name: 'copertina_verticale', label: 'Copertina verticale', widget: 'boolean', required: false, default: false, hint: 'Accendilo se la copertina è in verticale (più alta che larga): così si vede tutta, senza tagli. Per le copertine orizzontali lascialo spento.' },
         { name: 'pubblicata', label: 'Visibile sul sito', widget: 'boolean', default: true, hint: 'Spegni per tenerla come bozza: resta qui ma non compare sul sito.' }
       ]
     },

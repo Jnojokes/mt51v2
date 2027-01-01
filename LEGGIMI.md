@@ -10,9 +10,6 @@ la build usa solo Node.
 2. **Storie di Scarpe → Nuova storia**: titolo, rubrica, copertina, testo, foto della galleria.
 3. **Salva**. Dopo circa un minuto la storia è sul sito, in home, nella sitemap e nel feed RSS.
 
-Se la copertina è una locandina o un'immagine verticale accendi **Copertina verticale, senza ritaglio**:
-si vede intera nell'articolo, in home e nell'archivio.
-
 Per tenerla come bozza spegni **Visibile sul sito**. In **Dati del sito** si compilano titolare,
 partita IVA e sede: compaiono nel footer di ogni pagina e nell'informativa privacy.
 
