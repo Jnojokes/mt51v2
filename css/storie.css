@@ -99,9 +99,10 @@ html[data-theme="light"] .tema .lamp::after{scale:.35}
 .s-cover .frame::before{content:"";position:absolute;inset:12px;border:1px solid rgba(240,238,232,.2);z-index:2;pointer-events:none}
 .s-cover img{width:100%;height:100%;object-fit:cover}
 @media (max-width:700px){.s-cover{padding-inline:0}.s-cover .frame{aspect-ratio:4/3}.s-cover .frame::before{inset:8px}}
-.s-cover.cover-naturale .frame{aspect-ratio:auto}
+.s-cover.cover-naturale .frame{aspect-ratio:auto;max-width:760px}
 .s-cover.cover-naturale img{height:auto;object-fit:contain}
 @media (max-width:700px){.s-cover.cover-naturale .frame{aspect-ratio:auto}}
+.vicina .ph.intera img,.scheda .ph.intera img{object-fit:contain}
 
 .prose{max-width:68ch;margin-inline:auto;font-size:clamp(1.06rem,1rem + .25vw,1.18rem);line-height:1.75}
 .prose > *{margin:0}
